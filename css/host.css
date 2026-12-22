@@ -1,0 +1,41 @@
+/* หน้าครู: ตลาดนัดกลางคืนเต็มจอเป็นฉากหลัง (ตั้งค่า + ห้องรอ) — เข้าโหมดแข่งแล้วฉากนี้ปิด ใช้จอตลาดของกระดานแทน */
+body.hostbg{background:#0d0a1a;overflow-x:hidden}
+.bgscene{position:fixed;inset:0;width:100%;height:100%;z-index:0;object-fit:cover;object-position:50% 100%;image-rendering:pixelated;pointer-events:none}
+body.hostbg::before{content:'';position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(rgba(13,10,26,.62),rgba(13,10,26,.18) 34%,rgba(13,10,26,0) 62%,rgba(13,10,26,.35))}
+body.hostbg.ingame .bgscene,body.hostbg.ingame::before{display:none}
+body.hostbg .shell{position:relative;z-index:2;max-width:none;padding:14px 3vw 28px}
+body.hostbg .shell h1{margin:0 auto;display:block;filter:drop-shadow(0 0 16px rgba(255,150,50,.5))}
+body.hostbg .lede{text-align:center;color:var(--cream);margin:4px 0 14px;text-shadow:2px 2px 0 var(--deep)}
+body.hostbg #vSetup{max-width:1080px;margin:0 auto}
+body.hostbg .panel{background:rgba(32,24,56,.93);border:4px solid #0d0a1a;box-shadow:0 0 0 3px #7a5a3a,6px 6px 0 rgba(0,0,0,.45)}
+body.hostbg #vSetup .panel{padding:20px}
+body.hostbg #create{font-size:22px;padding:12px 34px}
+
+/* ห้องรอ */
+.lobby{display:grid;grid-template-columns:minmax(250px,24vw) minmax(0,1fr) minmax(280px,26vw);gap:2.2vw;align-items:start;margin-top:6px}
+.lobby .codebox{background:var(--cream);border:4px solid #0d0a1a;box-shadow:0 0 0 3px #7a5a3a,6px 6px 0 rgba(0,0,0,.45);padding:16px 14px;position:relative}
+.lobby .codebox::before,.lobby .codebox::after{content:'';position:absolute;top:-14px;width:6px;height:16px;background:#3a2410}
+.lobby .codebox::before{left:22%}.lobby .codebox::after{right:22%}
+.lobby .codebox .code{font-size:clamp(44px,5.2vw,92px);letter-spacing:.06em;color:#1a1230}
+.lobby #qr{display:flex;justify-content:center;margin:8px 0 4px}
+.lobby #qr img,.lobby #qr canvas{width:clamp(150px,13vw,240px)!important;height:auto!important;image-rendering:pixelated}
+.lb-mid{text-align:center;padding-top:1vh}
+.lb-count{display:inline-flex;align-items:baseline;gap:1.4vw;background:rgba(32,24,56,.9);border:4px solid #0d0a1a;box-shadow:0 0 0 3px #7a5a3a,6px 6px 0 rgba(0,0,0,.45);padding:1.2vh 2.4vw}
+.lb-count .num{font-size:clamp(40px,5.4vw,96px);color:var(--gold);text-shadow:4px 4px 0 var(--deep);line-height:1}
+.lb-count b{font:600 clamp(18px,2.2vw,38px) Mitr,sans-serif;color:var(--cream)}
+.lb-hint{margin-top:1.4vh;font:500 clamp(15px,1.5vw,24px) Mitr,sans-serif;color:var(--cream);text-shadow:2px 2px 0 var(--deep)}
+.lb-hint.empty{animation:pulse 1.2s steps(2) infinite}
+.lb-right .btns{display:flex;flex-direction:column;gap:10px}
+.lb-right .btns .pbtn{width:100%}
+.lb-right #start{font-size:clamp(20px,2vw,32px);padding:12px 18px}
+.lb-right .crew{margin-top:14px;max-height:22vh;overflow:auto;grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
+.lb-right .crew div{font-size:12px;padding:4px 2px}
+.lb-right .crew canvas{width:26px;height:34px}
+.remote-pop{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:rgba(13,10,26,.8)}
+.remote-pop[hidden]{display:none}
+.remote-pop .box{background:var(--panel);border:4px solid #0d0a1a;box-shadow:0 0 0 3px #7a5a3a;padding:22px;max-width:min(92vw,520px);text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
+.remote-pop #qr2{background:#fff;padding:10px}
+@media (max-width:900px){.lobby{grid-template-columns:minmax(0,1fr)}.lb-mid{order:-1}}
+@media (prefers-reduced-motion:reduce){.lb-hint.empty{animation:none}}
+body.hostbg #vSetup>.row{justify-content:center;margin-top:16px!important}
+body.hostbg #vSetup #err{position:absolute;margin-top:64px}
