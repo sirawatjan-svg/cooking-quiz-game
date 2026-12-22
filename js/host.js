@@ -165,6 +165,7 @@
     board.setPaused(false); board.setRush(0); board.setMode('end'); music('win');
     $('endBar').hidden = false; wake(); $('status').textContent = 'ประกาศผล (แตะจอเพื่อข้ามไปคนถัดไป)';
     ['pause', 'rush', 'endNow'].forEach(i => $(i).disabled = true);
+    $('ctl').querySelector('.bar2').style.display = 'none'; /* แถบปุ่มระหว่างแข่งไม่จำเป็นตอนประกาศผล ไม่ให้บังแท่น */
   }
   $('showAll').addEventListener('click', () => board.setMode('all'));
   $('csv').addEventListener('click', () => {
