@@ -61,6 +61,7 @@
   }
 
   /* ---------- เตรียมเกม ---------- */
+  let practice = false;
   function enter() {
     game = Kitchen.create({
       canvas: $('kc'),
@@ -74,18 +75,39 @@
     $('dishes').innerHTML = MENUS.map(m => `<button type="button" data-key="${m.key}" aria-pressed="${m.key === S.dish}"><canvas width="26" height="26"></canvas>${SHORT[m.key] || m.name}<small>${'★'.repeat(m.stars)}</small></button>`).join('');
     $('dishes').querySelectorAll('button').forEach(b => b.querySelector('canvas').getContext('2d').drawImage(icon(b.dataset.key), 0, 0));
     unsub.push(Net.on(R() + '/meta', v => { if (!v) { alert('ครูปิดห้องแล้ว'); location.href = location.pathname; return; } meta = v; }));
+    const fillDishes = box => { box.innerHTML = $('dishes').innerHTML; box.querySelectorAll('button').forEach(b => b.querySelector('canvas').getContext('2d').drawImage(icon(b.dataset.key), 0, 0)); };
+    fillDishes($('wDishes'));
     show('vWait'); skillBtn();
     requestAnimationFrame(frame);
   }
+  function pickDish(key) {
+    S.dish = key; SFX.tick && SFX.tick(false); game.load(S.dish);
+    ['dishes', 'wDishes'].forEach(id => $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.key === key)));
+  }
   $('dishes').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || locked) return;
-    S.dish = b.dataset.key; SFX.tick && SFX.tick(false); game.load(S.dish);
-    $('dishes').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); S.st = 'ans'; push();
+    pickDish(b.dataset.key); S.st = 'ans'; push();
   });
+  $('wDishes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickDish(b.dataset.key); });
+
+  /* ---------- ลองเล่น (ห้องรอ) ไม่นับแต้ม ไม่ส่งข้อมูลไปครู ---------- */
+  function tryDish() {
+    SFX.unlock(); practice = true; game.load(S.dish);
+    const m = MENUS.find(x => x.key === S.dish);
+    $('iChip').textContent = 'ลองเล่น ไม่นับแต้ม';
+    $('iIcon').getContext('2d').clearRect(0, 0, 26, 26); $('iIcon').getContext('2d').drawImage(icon(S.dish), 0, 0);
+    $('iName').innerHTML = 'ร้าน' + m.name + ' <span class="stars">' + '★'.repeat(m.stars) + '</span>';
+    $('iList').innerHTML = Kitchen.GAMES[S.dish].intro.map(t => `<li>${t}</li>`).join('');
+    if (!game.hasTaught) show('vIntro'); else game.start();
+  }
+  $('wTry').addEventListener('click', tryDish);
+  $('pAgain').addEventListener('click', tryDish);
+  function leavePractice() { practice = false; game.idle(); $('iChip').textContent = 'ตอบถูก! +20 แต้ม'; $('pAgain').hidden = true; $('next').textContent = 'ข้อถัดไป'; show('vWait'); }
 
   /* ---------- ตอบคำถาม ---------- */
   function nextQuestion() {
     clearTimeout(autoT); if (over) return;
+    if (practice) { practice = false; $('iChip').textContent = 'ตอบถูก! +20 แต้ม'; $('pAgain').hidden = true; $('next').textContent = 'ข้อถัดไป'; }
     if (!order.length || oi >= order.length) { order = QS.shuffle(qs.map((_, i) => i)); oi = 0; }
     const idx = order[oi++]; cur = { idx, q: qs[idx] }; locked = false;
     $('qNo').textContent = S.right + S.wrong + 1; $('qTotal').textContent = S.score;
@@ -130,11 +152,19 @@
     if (!game.hasTaught) { show('vIntro'); } else startCook();
   }
   function startCook() {
-    if (S.armed) { game.setAssist(true); S.armed = false; S.ready = !!S.carry; S.carry = false; skillBtn(); }
+    if (!practice && S.armed) { game.setAssist(true); S.armed = false; S.ready = !!S.carry; S.carry = false; skillBtn(); }
     game.start();
   }
   $('go').addEventListener('click', startCook);
+  function practiceResult(r) {
+    $('rName').textContent = r.name + 'จานนี้ได้เกรด'; $('rGrade').textContent = r.tier.name;
+    $('rGrade').style.color = r.tier.c === '#ffe36b' ? '#c9961a' : r.tier.c === '#f4c7a0' ? '#b07a4a' : r.tier.c;
+    $('rPts').textContent = '+' + r.pts; $('rBonus').textContent = 'ลองเล่น ไม่นับแต้ม (แข่งจริงจานนี้ได้ +' + r.pts + ')';
+    $('rStats').innerHTML = r.stats.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
+    $('pAgain').hidden = false; $('next').textContent = 'กลับห้องรอ'; show('vRes');
+  }
   function result(r) {
+    if (practice) { practiceResult(r); return; }
     const mult = r.tier.mult, bonus = rushOn() ? 30 : 0, got = r.pts + bonus;
     S.score += got; S.dishes++; if (mult === 1) S.perfect++; S.st = 'ans';
     S.last = { n: ++S.lastN, dish: r.key, mult, got }; push();
@@ -145,7 +175,7 @@
     $('rStats').innerHTML = r.stats.concat([['แต้มรวมตอนนี้', S.score]]).map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
     show('vRes'); clearTimeout(autoT); autoT = setTimeout(() => { if ($('vRes').classList.contains('on')) nextQuestion(); }, 4500);
   }
-  $('next').addEventListener('click', nextQuestion);
+  $('next').addEventListener('click', () => { if (practice) leavePractice(); else nextQuestion(); });
 
   /* ---------- จบเกม ---------- */
   let endShown = false;
