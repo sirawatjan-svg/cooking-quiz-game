@@ -44,5 +44,6 @@
 
   let last = performance.now();
   (function frame(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; game.update(dt); game.draw(now / 1000); requestAnimationFrame(frame); })(last);
-  renderMenu(); window.__pr = { game };
+  renderMenu(); document.addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
+  window.__pr = { game };
 })();
