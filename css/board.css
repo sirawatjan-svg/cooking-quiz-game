@@ -143,3 +143,9 @@
 .bd-crowd.dense .cw .stt canvas{width:2cqw;height:2cqw}
 .bd-crowd.dense2 .cw .ch{width:2.2cqw;height:2.9cqw}
 .bd-crowd.dense2 .cw .nm{font-size:.85cqw}
+
+/* ประกาศผล/คะแนนทุกคน: ฉากตลาดนัดจริงเป็นฉากหลัง */
+.bd-mk{inset:0;width:100%;height:100%;z-index:0;display:none;image-rendering:pixelated}
+.bd[data-mode=end] .bd-mk,.bd[data-mode=all] .bd-mk{display:block}
+.bd[data-mode=end] .bd-bg,.bd[data-mode=all] .bd-bg{display:none}
+.bd[data-mode=all] .bd-mk{filter:brightness(.5)}
