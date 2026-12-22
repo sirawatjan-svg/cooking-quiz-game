@@ -13,7 +13,7 @@
   <button class="pbtn mute" id="mute" type="button">เสียง: เปิด</button>
 
   <div class="ov solid on" id="vJoin">
-    <div class="center" style="margin:12cqw 0 0"><h2 style="font-size:7cqw">ครัวน้อยนักปราชญ์</h2></div>
+    <div class="center" style="margin:12cqw 0 0"><h2 data-pxtitle data-text="ครัวน้อยนักปราชญ์" data-lines="ครัวน้อย|นักปราชญ์" data-scale="2" data-max="22" style="width:100%">ครัวน้อยนักปราชญ์</h2></div>
     <div class="form">
       <div><label for="room">รหัสห้อง</label><input id="room" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 หลัก"></div>
       <div><label for="nm">ชื่อของเชฟ</label><input id="nm" maxlength="12" autocomplete="off" placeholder="ใส่ชื่อเล่น"></div>
@@ -96,9 +96,11 @@
 <script src="js/config.js"></script>
 <script src="js/net.js"></script>
 <script src="js/pixel.js"></script>
+<script src="js/title.js"></script>
 <script src="js/kitchen.js"></script>
 <script src="js/games.js"></script>
 <script src="js/qs.js"></script>
+<script>PXT.mountAll();</script>
 <script src="js/player.js"></script>
 </body>
 </html>
