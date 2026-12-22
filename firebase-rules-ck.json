@@ -1,0 +1,11 @@
+{
+  "_note": "ส่วนที่ต้องเพิ่มลงใน Rules ของ Realtime Database (ayutthaya-game) ใต้ \"rules\" ข้างๆ rooms / cw / mh ที่มีอยู่แล้ว — ห้ามแทนที่ทั้งไฟล์",
+  "ck": {
+    "$code": {
+      ".read": true,
+      ".write": "auth != null && (!data.exists() || data.child('meta/hostUid').val() === auth.uid)",
+      "players": { ".write": "auth != null" },
+      "ctl": { ".write": "auth != null" }
+    }
+  }
+}
