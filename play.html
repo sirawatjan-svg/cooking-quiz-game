@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ครัวน้อยนักปราชญ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="stage"><div class="phone" id="phone">
+  <canvas class="kc" id="kc" aria-label="หน้าจอมินิเกมทำอาหาร"></canvas>
+  <button class="pbtn mute" id="mute" type="button">เสียง: เปิด</button>
+
+  <div class="ov solid on" id="vJoin">
+    <div class="center" style="margin:12cqw 0 0"><h2 style="font-size:7cqw">ครัวน้อยนักปราชญ์</h2></div>
+    <div class="form">
+      <div><label for="room">รหัสห้อง</label><input id="room" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 หลัก"></div>
+      <div><label for="nm">ชื่อของเชฟ</label><input id="nm" maxlength="12" autocomplete="off" placeholder="ใส่ชื่อเล่น"></div>
+      <div class="mirror"><canvas id="me" width="26" height="34"></canvas></div>
+      <div class="opts" id="opts"></div>
+      <button class="pbtn go" id="join" type="button" style="font-size:4.6cqw;min-height:13cqw">เข้าห้อง</button>
+      <p class="note" id="jerr" style="color:#ffb0a0"></p>
+    </div>
+  </div>
+
+  <div class="ov solid" id="vWait">
+    <div class="center">
+      <canvas id="wChef" width="26" height="34" style="width:30cqw;height:39cqw"></canvas>
+      <h2 id="wTitle">รอครูเริ่มเกม</h2>
+      <div class="big" id="wNum" style="font-size:30cqw;margin:0" hidden></div>
+      <p id="wSub">เชฟอยู่ในห้องแล้ว</p>
+    </div>
+  </div>
+
+  <div class="ov dim" id="vQuiz">
+    <div class="qtop"><span>ข้อ <b class="num" id="qNo">1</b></span><span>แต้ม <b class="num" id="qTotal">0</b></span></div>
+    <div class="qcard"><small id="qSmall">ตอบถูกได้ +20 แต้ม แล้วไปทำอาหาร</small><b id="qText"></b></div>
+    <div class="ans" id="ans"></div>
+    <button class="pbtn skbtn" id="sk" type="button"></button>
+    <div class="dishes" id="dishes" role="group" aria-label="เลือกร้านที่จะทำ"></div>
+    <p class="note" id="qNote"></p>
+  </div>
+
+  <div class="ov dim" id="vIntro">
+    <div class="card">
+      <span class="chip" id="iChip">ตอบถูก! +20 แต้ม</span>
+      <canvas class="ic" id="iIcon" width="26" height="26"></canvas>
+      <h3 id="iName"></h3>
+      <ul id="iList"></ul>
+      <button class="pbtn" id="go" type="button">เริ่มทำ!</button>
+    </div>
+  </div>
+
+  <div class="ov" id="vCount"><div class="big" id="cNum">3</div></div>
+
+  <div class="ov hud" id="vHud">
+    <div class="bar"><span id="tBar" style="width:100%"></span></div>
+    <div class="hudrow"><span id="hint"></span><span class="num" id="tNum">10.0</span></div>
+  </div>
+
+  <div class="ov dim res" id="vRes">
+    <div class="card">
+      <span id="rName"></span>
+      <h3 class="grade" id="rGrade">ดี</h3>
+      <span class="pts" id="rPts">+45</span>
+      <span id="rBonus"></span>
+      <div class="stats" id="rStats"></div>
+      <button class="pbtn" id="next" type="button">ข้อถัดไป</button>
+    </div>
+  </div>
+
+  <div class="ov solid" id="vEnd">
+    <div class="center">
+      <h2 id="eTitle">หมดเวลา!</h2>
+      <p>แต้มเชฟของเรา</p>
+      <div class="rank" id="eScore">0</div>
+      <p id="eRank">รอครูประกาศผลบนจอ</p>
+      <div class="stats" id="eStats" style="background:var(--cream);color:var(--deep);padding:3cqw;border:.8cqw solid var(--deep);width:100%"></div>
+    </div>
+  </div>
+
+  <div class="ov solid" id="vPause" style="z-index:8;background:rgba(13,10,26,.92)">
+    <div class="center"><h2>ครูหยุดเกมชั่วคราว</h2><p>รอครูสั่งเล่นต่อ</p></div>
+  </div>
+</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/net.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/games.js"></script>
+<script src="js/qs.js"></script>
+<script src="js/player.js"></script>
+</body>
+</html>
