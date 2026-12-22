@@ -77,8 +77,17 @@
     unsub.push(Net.on(R() + '/meta', v => { if (!v) { alert('ครูปิดห้องแล้ว'); location.href = location.pathname; return; } meta = v; }));
     const fillDishes = box => { box.innerHTML = $('dishes').innerHTML; box.querySelectorAll('button').forEach(b => b.querySelector('canvas').getContext('2d').drawImage(icon(b.dataset.key), 0, 0)); };
     fillDishes($('wDishes'));
-    show('vWait'); skillBtn();
+    show('vWait'); skillBtn(); waitScene();
     requestAnimationFrame(frame);
+  }
+  /* ห้องรอ: ฉากตลาดนัด เชฟของเราเดินอยู่ในตลาด (อยู่ในช่วงที่มองเห็นบนจอมือถือ) */
+  document.addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
+  let wMk = null;
+  function waitScene() {
+    const cv = $('wScene'); if (!cv) return;
+    if (!wMk) wMk = PX.market(cv, { ext: 10, noSign: true });
+    const r = cv.getBoundingClientRect(), vis = Math.min(1, (r.width / Math.max(1, r.height)) / (480 / 280)), mid = 240, half = Math.max(36, vis * 240 - 26);
+    wMk.setCrew([{ id: 'me', me: true, n: S.name, chef: S.chef, lo: mid - half, hi: mid + half - 10 }]);
   }
   function pickDish(key) {
     S.dish = key; SFX.tick && SFX.tick(false); game.load(S.dish);
@@ -193,6 +202,7 @@
 
   /* ---------- วนเฟรม ---------- */
   let last = performance.now();
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now; const t = now / 1000;
     if (meta) {
@@ -208,7 +218,7 @@
     }
     if (game && !over) { if (!(meta && meta.pausedAt)) game.update(dt); game.draw(t); }
     if ($('vJoin').classList.contains('on')) { const f = chefFrames(S.chef), bl = (t % 3.4) < .12; meCtx.clearRect(0, 0, 26, 34); meCtx.drawImage(f[bl ? 1 : 0], 0, 0); }
-    else if ($('vWait').classList.contains('on')) { const f = chefFrames(S.chef); wCtx.clearRect(0, 0, 26, 34); wCtx.drawImage(f[(t % 3.4) < .12 ? 1 : 0], 0, 0); }
+    else if ($('vWait').classList.contains('on')) { if (wMk) wMk.draw(calm ? 0 : t, dt); const f = chefFrames(S.chef); wCtx.clearRect(0, 0, 26, 34); wCtx.drawImage(f[(t % 3.4) < .12 ? 1 : 0], 0, 0); }
     requestAnimationFrame(frame);
   }
   $('mute').addEventListener('click', () => { SFX.setMuted(!SFX.muted); $('mute').textContent = 'เสียง: ' + (SFX.muted ? 'ปิด' : 'เปิด'); });
