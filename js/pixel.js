@@ -248,9 +248,10 @@
   }
 
   /* ---------- ฉากตลาดนัดยามเย็น (จอครู) ---------- */
-  function market(cv) {
+  function market(cv, opts) {
+    opts = opts || {}; const EXT = opts.ext | 0;
     const W = 480, H = 270;
-    cv._h = H;
+    cv._h = H + EXT;
     const back = mk(W, H), front = mk(W, H), lo = mk(W, H);
     const B = back.getContext('2d'), F = front.getContext('2d'), L = lo.getContext('2d'), X = cv.getContext('2d');
     let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
@@ -480,6 +481,16 @@
       { x: S[2].x + 31, y: 182, c: '#ece8f4', r: 5 }, { x: S[5].x + 32, y: 178, c: '#f4f2fa', r: 6 }
     ].map(e => Object.assign(e, { acc: 0 }));
 
+    // แถบพื้นถนนต่อจากฉาก (ไว้ให้เมนูอยู่ในเฟรมเดียวกัน)
+    const ext = EXT ? mk(W, EXT) : null;
+    if (ext) {
+      const E = ext.getContext('2d'), row = B.getImageData(0, 266, W, 1).data; let r = 0, g = 0, b = 0; for (let i = 0; i < W; i++) { r += row[i * 4]; g += row[i * 4 + 1]; b += row[i * 4 + 2]; }
+      const c0 = '#' + [r, g, b].map(v => Math.round(v / W).toString(16).padStart(2, '0')).join('');
+      let sd = 7; const rd = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+      for (let y = 0; y < EXT; y++) { const k = Math.min(1, y / (EXT * .9)); P(E, 0, y, W, 1, mix(c0, '#0d0a1a', .25 + .7 * k)); }
+      for (let y = 6; y < EXT; y += 9) { P(E, 0, y, W, 1, 'rgba(8,4,20,.35)'); const off = (y / 9 | 0) % 2 ? 0 : 7; for (let x = off; x < W; x += 14) P(E, x, y, 1, 9, 'rgba(8,4,20,.3)'); }
+      for (let k = 0; k < 90; k++) P(E, rd() * W | 0, rd() * EXT | 0, 1 + (rd() * 2 | 0), 1, rd() < .5 ? 'rgba(255,200,120,.16)' : 'rgba(150,120,200,.14)');
+    }
     function draw(t, dt) {
       const s = fit(cv, W);
       if (dt > 0) { lifeStep(dt); skyStep(dt); }
@@ -509,8 +520,8 @@
         P(L, lx - 3 + sw, 91, 7, 2, '#e8b04a'); P(L, lx + sw, 93, 1, 5, '#ffc857');
       });
       // ป้ายผ้าชื่อตลาด
-      P(L, 176, 40, 1, 14, '#1a1230'); P(L, 303, 40, 1, 14, '#1a1230');
-      P(L, 162, 52, 156, 24, '#3a1f2e'); P(L, 164, 54, 152, 20, '#b5413c'); P(L, 164, 54, 152, 2, '#e8b04a'); P(L, 164, 72, 152, 2, '#e8b04a');
+      if (!opts.noSign) { P(L, 176, 40, 1, 14, '#1a1230'); P(L, 303, 40, 1, 14, '#1a1230');
+      P(L, 162, 52, 156, 24, '#3a1f2e'); P(L, 164, 54, 152, 20, '#b5413c'); P(L, 164, 54, 152, 2, '#e8b04a'); P(L, 164, 72, 152, 2, '#e8b04a'); }
       stalls.forEach((st, i) => {
         const bob = Math.sin(t * 2.4 + i * 1.3) > 0 ? 1 : 0, blink = ((t * .6 + i * .37) % 3.2) < .1;
         const sv = serve[i], hop = sv && sv.t < .5 ? Math.round(Math.sin(sv.t / .5 * Math.PI) * 3) : 0;
@@ -527,7 +538,7 @@
       { const x = S[2].x;
         for (let k = 0; k < 10; k++) { const h = 1 + (Math.sin(t * 14 + k * 2) > 0 ? 1 : 0); P(L, x + 21 + k * 2, 193 - h, 2, h, k % 3 ? '#ff9a2a' : '#ffd25a'); }
         for (let k = 0; k < 14; k++) { const h = Math.round(burst * (5 + 3 * Math.sin(t * 20 + k))); if (h > 0) P(L, x + 18 + k * 2, 185 - h, 2, h, k % 2 ? '#ffb02a' : '#ff6a1f'); } }
-      { const x = S[3].x, py = 170 + Math.round(Math.abs(Math.sin(t * 5)) * 5); P(L, x + 30, py, 2, 12, '#dcb56a'); P(L, x + 29, py, 4, 2, '#c89a50'); }
+      { const x = S[3].x, py = 184 + Math.round(Math.abs(Math.sin(t * 5)) * 4); P(L, x + 30, py, 2, 8, '#dcb56a'); P(L, x + 29, py, 4, 2, '#c89a50'); }
       { const x = S[5].x; for (let k = 0; k < 8; k++) P(L, x + 22 + k * 3, 194, 2, 1, Math.sin(t * 11 + k) > 0 ? '#5aa0ff' : '#ff8a2a'); }
 
       // แมว + หาง
@@ -556,7 +567,8 @@
 
       // ขยายภาพพิกเซล แล้วใส่แสงทับแบบนุ่ม
       X.imageSmoothingEnabled = false; X.globalCompositeOperation = 'source-over';
-      X.drawImage(lo, 0, 0, cv.width, cv.height);
+      X.drawImage(lo, 0, 0, W, H, 0, 0, cv.width, Math.round(cv.width * H / W));
+      if (ext) X.drawImage(ext, 0, 0, W, EXT, 0, Math.round(cv.width * H / W), cv.width, cv.height - Math.round(cv.width * H / W));
       X.globalCompositeOperation = 'lighter';
       glow(X, s, sun.x, sun.y, 120, '#ff8a3a', .26);
       windows.forEach(([wx, wy, c], i) => { if (i % 2 === 0) glow(X, s, wx, wy, 4, c, .35); });
@@ -578,7 +590,7 @@
       klantern.forEach(k => { if (k._y !== undefined) glow(X, s, k._x, k._y + 3, 14, '#ffae4a', .5); });
       fire.forEach(f => { const k = f.t / 1.9; glow(X, s, f.x, f.y + 5 * k, 46 * (.4 + k), f.ps[0].c, Math.max(0, .5 * (1 - k))); });
       X.globalCompositeOperation = 'source-over';
-      X.textAlign = 'center'; X.textBaseline = 'middle'; X.font = `600 ${13 * s}px Mitr, sans-serif`; X.fillStyle = '#2a1020'; X.fillText('ตลาดนัดนักปราชญ์', 240 * s, 65 * s); X.fillStyle = '#fff1dc'; X.fillText('ตลาดนัดนักปราชญ์', 240 * s, 64 * s);
+      if (!opts.noSign) {X.textAlign = 'center'; X.textBaseline = 'middle'; X.font = `600 ${13 * s}px Mitr, sans-serif`; X.fillStyle = '#2a1020'; X.fillText('ตลาดนัดนักปราชญ์', 240 * s, 65 * s); X.fillStyle = '#fff1dc'; X.fillText('ตลาดนัดนักปราชญ์', 240 * s, 64 * s); }
       const v = X.createRadialGradient(cv.width / 2, cv.height * .45, cv.height * .35, cv.width / 2, cv.height * .45, cv.width * .62);
       v.addColorStop(0, 'rgba(8,5,20,0)'); v.addColorStop(1, 'rgba(8,5,20,.5)');
       X.fillStyle = v; X.fillRect(0, 0, cv.width, cv.height);
