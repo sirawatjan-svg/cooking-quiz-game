@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>ลองเล่นมินิเกม · ครัวน้อยนักปราชญ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<style>
+.menu{display:flex;flex-direction:column;gap:2cqw;width:100%;padding:0 4cqw;overflow-y:auto}
+.menu button{display:grid;grid-template-columns:11cqw 1fr auto;gap:2.4cqw;align-items:center;text-align:left;background:#2a1f4a;border:.6cqw solid var(--deep);color:var(--cream);padding:1.6cqw 2.4cqw;font:500 3.8cqw Mitr,sans-serif;cursor:pointer;min-height:14cqw}
+.menu button canvas{width:10cqw;height:10cqw}
+.menu button small{display:block;font:2.8cqw Mitr,sans-serif;opacity:.85}
+.menu button .last{font:3.2cqw Mitr,sans-serif;color:var(--gold);text-align:right}
+.menu button:active{background:var(--gold);color:var(--deep)}
+.stars{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="stage"><div class="phone" id="phone">
+  <canvas class="kc" id="kc" aria-label="หน้าจอมินิเกมทำอาหาร"></canvas>
+  <button class="pbtn mute" id="mute" type="button">เสียง: เปิด</button>
+
+  <div class="ov solid on" id="vMenu">
+    <div class="center" style="margin:11cqw 0 2cqw"><h2 style="font-size:6.4cqw">ลองเล่นมินิเกม</h2><p style="font-size:3.4cqw">เลือกร้านที่อยากลอง ไม่นับแต้ม ไม่ต้องเข้าห้อง</p></div>
+    <div class="menu" id="menu"></div>
+    <p class="note" style="margin:2cqw auto 0;text-align:center"><a href="index.html" style="color:var(--gold)">กลับหน้าแรก</a></p>
+  </div>
+
+  <div class="ov dim" id="vIntro">
+    <div class="card">
+      <span class="chip">ลองเล่น ไม่นับแต้ม</span>
+      <canvas class="ic" id="iIcon" width="26" height="26"></canvas>
+      <h3 id="iName"></h3>
+      <ul id="iList"></ul>
+      <button class="pbtn" id="go" type="button">เริ่มทำ!</button>
+    </div>
+  </div>
+
+  <div class="ov" id="vCount"><div class="big" id="cNum">3</div></div>
+
+  <div class="ov hud" id="vHud">
+    <div class="bar"><span id="tBar" style="width:100%"></span></div>
+    <div class="hudrow"><span id="hint"></span><span class="num" id="tNum">10.0</span></div>
+  </div>
+
+  <div class="ov dim res" id="vRes">
+    <div class="card">
+      <span id="rName"></span>
+      <h3 class="grade" id="rGrade">ดี</h3>
+      <span class="pts" id="rPts">+45</span>
+      <span id="rBonus"></span>
+      <div class="stats" id="rStats"></div>
+      <button class="pbtn" id="again" type="button">ลองอีกครั้ง</button>
+      <button class="pbtn" id="back" type="button">เลือกร้านอื่น</button>
+    </div>
+  </div>
+</div></div>
+<script src="js/pixel.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/games.js"></script>
+<script src="js/practice.js"></script>
+</body>
+</html>
