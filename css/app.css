@@ -44,6 +44,9 @@ label{display:block;font:500 15px Mitr,sans-serif;color:var(--gold);margin-botto
 .dishes button{padding:1cqw 0 .6cqw;background:#2a1f4a;border:.6cqw solid var(--deep);color:var(--cream);font:500 2.8cqw Mitr,sans-serif;display:flex;flex-direction:column;align-items:center;gap:.2cqw;min-height:15cqw;cursor:pointer}
 .dishes button canvas{width:8.4cqw;height:8.4cqw}
 .dishes button[aria-pressed=true]{background:var(--gold);color:var(--deep);outline:.7cqw solid var(--coral)}
+.tryrow{width:100%;display:flex;flex-direction:column;gap:2.2cqw;align-items:stretch;margin-top:2cqw}
+.tryrow small{font:3.4cqw Mitr,sans-serif;color:var(--cream);opacity:.9}
+.tryrow .pbtn{font-size:4.2cqw}
 .dishes small{font:2.4cqw Mitr,sans-serif;color:inherit;opacity:.85}
 .skbtn{font-size:3.8cqw;min-height:11cqw;background:#5a3da0;color:#fff;border-color:var(--deep);display:none}
 .skbtn.on{display:block;animation:pulse .9s steps(2) infinite}
