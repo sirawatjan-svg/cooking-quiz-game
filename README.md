@@ -25,8 +25,8 @@
 `node dev-server.js` (พอร์ต 8803) → เปิด `host.html?local=1` แล้วเปิด `play.html?room=รหัส&local=1&as=1` ในแท็บอื่น (`as=` ใช้แยกตัวผู้เล่นหลายแท็บ)
 
 ## ก่อนใช้จริง (อัปโหลดแล้ว 22 ธ.ค. — เหลือวางกฎ Firebase)
-1. วางกฎ Firebase ส่วน `ck` จาก `firebase-rules-ck.json` ต่อท้ายกฎเดิม (ห้ามแทนที่ทั้งไฟล์)
-2. `bash upload.sh` สร้าง repo `cooking-quiz-game` + เปิด GitHub Pages
+1. (เสร็จ 22 ธ.ค.) กฎ `ck` วางในโปรเจกต์ fort-war-sg แล้ว (config.js ชี้โปรเจกต์นี้)
+2. (เสร็จ 22 ธ.ค.) อัปขึ้น https://sirawatjan-svg.github.io/cooking-quiz-game/host.html แล้ว — อัปเดตด้วย `bash upload.sh`
 3. ลองมือถือจริง 2–3 เครื่อง + โปรเจกเตอร์
 
 ## ยังไม่ได้ทำ / ยังไม่ได้ทดสอบ
