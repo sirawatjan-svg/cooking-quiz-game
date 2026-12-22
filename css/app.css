@@ -109,3 +109,17 @@ label{display:block;font:500 15px Mitr,sans-serif;color:var(--gold);margin-botto
 /* ปุ่มเพลงลอย (หน้าแรก/หน้าตั้งค่าครู) */
 .hm-btn{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;font-size:15px;padding:6px 12px;min-height:40px}
 .hm-btn.wait{animation:pulse .9s steps(2) infinite}
+
+/* กันจอฟ้า/เมนูคัดลอกบน iPhone ตอนกดค้างเล่นมินิเกม */
+.nosel,.nosel *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.nosel input,.nosel textarea{-webkit-user-select:text;user-select:text}
+.nosel canvas{touch-action:none}
+
+/* ห้องรอนักเรียน: ฉากตลาดนัดครึ่งบน แผงข้อความครึ่งล่าง */
+#vWait.solid{background:#0d0a1a;padding:0;gap:0}
+#vWait .wscene{position:absolute;left:0;top:0;width:100%;height:57%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated}
+#vWait::before{content:'';position:absolute;left:0;right:0;top:0;height:57%;z-index:1;pointer-events:none;background:linear-gradient(rgba(13,10,26,.55),rgba(13,10,26,0) 32%,rgba(13,10,26,0) 78%,rgba(13,10,26,.85))}
+#vWait .center{position:absolute;left:0;right:0;bottom:0;margin:0;padding:3.2cqw 4cqw 4.4cqw;z-index:2;gap:2.2cqw;background:linear-gradient(rgba(13,10,26,0),#0d0a1a 9%)}
+#vWait #wChef{display:none}
+#vWait .center h2{font-size:7.4cqw}
+#vWait .mute{z-index:9}
