@@ -11,16 +11,16 @@
 html,body{height:100%;margin:0;overflow:hidden;background:#0d0a1a}
 /* ทุกอย่างอยู่ในเฟรมเดียวเต็มจอ: ฉากตลาดเป็นพื้นหลัง ชื่อเกมอยู่บน เมนูอยู่ล่าง */
 .stage{position:relative;height:100vh;height:100dvh;min-height:420px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(#130f33,#0d0a1a)}
-.scene{position:absolute;inset:0;z-index:0}
-.scene canvas{width:100%;height:100%;object-fit:cover;object-position:50% 64%;image-rendering:pixelated;display:block}
-.stage::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(13,10,26,.78) 0,rgba(13,10,26,0) 26%,rgba(13,10,26,0) 62%,rgba(13,10,26,.9) 100%)}
+.scene{position:absolute;inset:0 0 auto 0;height:calc(100% - 132px);z-index:0}
+.scene canvas{width:100%;height:100%;object-fit:contain;object-position:50% 100%;image-rendering:pixelated;display:block;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%)}
+.stage::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(13,10,26,.6) 0,rgba(13,10,26,0) 22%)}
 .top,.bottom{position:relative;z-index:2;width:100%;text-align:center;padding:0 14px}
 .top{padding-top:max(16px,env(safe-area-inset-top))}
 .logo{margin:0 auto;animation:bob 2.6s steps(4) infinite;filter:drop-shadow(0 0 16px rgba(255,150,50,.5))}
 @keyframes bob{50%{transform:translateY(-5px)}}
 .hint{font:500 clamp(13px,1.9vh,17px) Mitr,sans-serif;color:var(--cream);margin:6px 0 0;text-shadow:2px 2px 0 var(--deep),-1px -1px 0 var(--deep),1px -1px 0 var(--deep),-1px 1px 0 var(--deep)}
 .hint b{color:var(--gold);font-weight:500}
-.bottom{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.bottom{padding-bottom:max(14px,env(safe-area-inset-bottom));padding-top:6px;background:linear-gradient(to top,#0d0a1a 72%,rgba(13,10,26,0))}
 .btns{display:flex;gap:14px;justify-content:center;align-items:stretch;max-width:860px;margin:0 auto}
 .btns .pbtn{flex:1 1 0;text-decoration:none;display:grid;place-items:center;align-content:center;min-height:64px;font-size:clamp(16px,2.6vh,22px);padding:8px 10px;line-height:1.2}
 .btns .pbtn small{display:block;font:400 clamp(11px,1.6vh,13px) "IBM Plex Sans Thai",sans-serif;opacity:.78;margin-top:1px}
@@ -30,7 +30,7 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0a1a}
 @media (max-aspect-ratio:1/1){
   /* จอตั้ง (มือถือ): ฉากเต็มความกว้างอยู่กลางจอ เลื่อนกล้องช้า ๆ ผ่านร้านทั้ง 7 ไล่ขอบเข้าท้องฟ้า/พื้น เมนูเรียงลง */
   .scene{inset:auto 0;top:15%;height:46%}
-  .scene canvas{height:100%;object-fit:cover;object-position:50% 50%;animation:pan 26s ease-in-out infinite alternate;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
+  .scene canvas{height:100%;object-fit:cover;object-position:50% 50%;-webkit-mask-image:none;animation:pan 26s ease-in-out infinite alternate;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
   .stage::before{background:none}
   .btns{flex-direction:column;gap:10px;max-width:420px}
   .btns .pbtn{min-height:56px}
@@ -56,14 +56,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0a1a}
     <p class="foot">ตอบคำถามให้ถูก แล้วไปทำอาหารที่ <b>ตลาดนัดยามเย็น</b> · แต้มเชฟมากที่สุดชนะ</p>
   </nav>
 </main>
-<script src="js/pixel.js?v=20261222"></script>
+<script src="js/pixel.js?v=20261222b"></script>
 <script src="js/title.js?v=20261222"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   if (innerHeight < 720 && innerWidth >= 560) $('logo').dataset.scale = '2';
   PXT.mountAll();
-  const market = PX.market($('market')); let last = performance.now();
+  const market = PX.market($("market")); window.__mk = market; let last = performance.now();
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function frame(now) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; market.draw(reduce ? 0 : now / 1000, dt); requestAnimationFrame(frame); }
   requestAnimationFrame(frame);
