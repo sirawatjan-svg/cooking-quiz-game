@@ -9,7 +9,12 @@
   const base = () => location.origin + location.pathname.replace(/host\.html$/, '');
   const joinUrl = () => base() + 'play.html?room=' + code + (LOCAL ? '&local=1' : '');
   const remoteUrl = () => base() + 'remote.html?room=' + code + '&k=' + key + (LOCAL ? '&local=1' : '');
-  const show = id => { ['vSetup', 'vLobby', 'vGame'].forEach(v => $(v).hidden = v !== id); document.body.classList.toggle('ingame', id === 'vGame'); sceneSet(id !== 'vGame'); };
+  const show = id => { ['vSetup', 'vLobby', 'vGame'].forEach(v => $(v).hidden = v !== id); document.body.classList.toggle('ingame', id === 'vGame'); sceneSet(id !== 'vGame'); if (id === 'vGame') wake(); else document.body.classList.remove('idle'); };
+  /* จอแข่งเต็มหน้าต่าง: แถบปุ่มซ่อนเองเมื่อไม่ขยับเมาส์ 4 วินาที */
+  let idleT = 0, mvx = 0;
+  function wake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if (document.body.classList.contains('ingame')) document.body.classList.add('idle'); }, 4000); }
+  addEventListener('mousemove', e => { mvx += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0); if (mvx > 24) { mvx = 0; if (document.body.classList.contains('ingame')) wake(); } }, { passive: true });
+  addEventListener('keydown', () => { if (document.body.classList.contains('ingame')) wake(); });
 
   /* ฉากตลาดนัดเต็มจอ (หน้าตั้งค่า + ห้องรอ): เชฟที่เข้าห้องจะโผล่มาเดินในตลาด */
   const scene = PX.market($('bgScene'), { ext: 10, noSign: true, ambient: false });
@@ -145,6 +150,7 @@
   $('remoteBtn').addEventListener('click', () => { rp.hidden = false; clearTimeout(rpT); rpT = setTimeout(() => rp.hidden = true, 45000); });
   $('remoteClose').addEventListener('click', () => { rp.hidden = true; clearTimeout(rpT); });
   rp.addEventListener('click', e => { if (e.target === rp) { rp.hidden = true; clearTimeout(rpT); } });
+  $('ctlWake').addEventListener('click', wake);
   $('mus').addEventListener('click', toggleMusic); $('music').addEventListener('click', toggleMusic);
   function toggleMusic() { musicOn = !musicOn; try { localStorage.setItem('ck_music_off', musicOn ? '0' : '1'); } catch (e) { } $('mus').textContent = $('music').textContent = 'เพลง: ' + (musicOn ? 'เปิด' : 'ปิด'); if (!musicOn) SFX.music.stop(); else music(meta && meta.state === 'play' ? (board && board.mode === 'last' ? 'last' : 'play') : 'lobby'); }
   $('mus').textContent = $('music').textContent = 'เพลง: ' + (musicOn ? 'เปิด' : 'ปิด');
@@ -157,7 +163,7 @@
     if (ended) return; ended = true; endTimer = 0;
     await Net.update(R() + '/meta', { state: 'end' }); meta.state = 'end';
     board.setPaused(false); board.setRush(0); board.setMode('end'); music('win');
-    $('endBar').hidden = false; $('status').textContent = 'ประกาศผล (แตะจอเพื่อข้ามไปคนถัดไป)';
+    $('endBar').hidden = false; wake(); $('status').textContent = 'ประกาศผล (แตะจอเพื่อข้ามไปคนถัดไป)';
     ['pause', 'rush', 'endNow'].forEach(i => $(i).disabled = true);
   }
   $('showAll').addEventListener('click', () => board.setMode('all'));
