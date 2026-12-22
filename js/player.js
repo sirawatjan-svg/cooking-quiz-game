@@ -82,7 +82,15 @@
   }
   /* ห้องรอ: ฉากตลาดนัด เชฟของเราเดินอยู่ในตลาด (อยู่ในช่วงที่มองเห็นบนจอมือถือ) */
   document.addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
-  let wMk = null;
+  let wMk = null, eMk = null, eKey = '';
+  function endScene(v) {
+    const cv = $('eScene'); if (!cv) return;
+    if (!eMk) eMk = PX.market(cv, { ext: 10, noSign: true });
+    const r = cv.getBoundingClientRect(), vis = Math.min(1, (r.width / Math.max(1, r.height)) / (480 / 280)), mid = 240, half = Math.max(36, vis * 240 - 26);
+    const crew = [{ id: 'me', me: true, n: S.name, chef: S.chef, lo: mid - half, hi: mid + half - 10 }];
+    Object.keys(v || {}).filter(k => k !== S.pid && v[k] && v[k].n).slice(0, 18).forEach(k => crew.push({ id: k, n: v[k].n, chef: v[k].chef || {}, lo: mid - half, hi: mid + half - 10 }));
+    const key = crew.map(c => c.id).join(','); if (key !== eKey) { eKey = key; eMk.setCrew(crew); }
+  }
   function waitScene() {
     const cv = $('wScene'); if (!cv) return;
     if (!wMk) wMk = PX.market(cv, { ext: 10, noSign: true });
@@ -193,7 +201,7 @@
     $('eScore').textContent = S.score;
     $('eStats').innerHTML = [['ตอบถูก', S.right + ' ข้อ'], ['ทำอาหาร', S.dishes + ' จาน'], ['จานเพอร์เฟกต์', S.perfect + ' จาน']].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
     unsub.push(Net.on(R() + '/players', v => {
-      if (!v) return; const all = Object.keys(v).map(k => v[k]).filter(p => p && p.n).sort((a, b) => (b.score || 0) - (a.score || 0));
+      if (!v) return; endScene(v); const all = Object.keys(v).map(k => v[k]).filter(p => p && p.n).sort((a, b) => (b.score || 0) - (a.score || 0));
       const r = all.findIndex(p => (p.score || 0) <= S.score) + 1 || all.length;
       $('eRank').textContent = meta && meta.state === 'end' ? 'อันดับที่ ' + r + ' จาก ' + all.length + ' คน' : 'รอครูประกาศผลบนจอ';
       $('eTitle').textContent = meta && meta.state === 'end' ? 'จบการแข่งขัน' : 'หมดเวลา!';
@@ -218,6 +226,7 @@
     }
     if (game && !over) { if (!(meta && meta.pausedAt)) game.update(dt); game.draw(t); }
     if ($('vJoin').classList.contains('on')) { const f = chefFrames(S.chef), bl = (t % 3.4) < .12; meCtx.clearRect(0, 0, 26, 34); meCtx.drawImage(f[bl ? 1 : 0], 0, 0); }
+    else if ($('vEnd').classList.contains('on') && eMk) eMk.draw(calm ? 0 : t, dt);
     else if ($('vWait').classList.contains('on')) { if (wMk) wMk.draw(calm ? 0 : t, dt); const f = chefFrames(S.chef); wCtx.clearRect(0, 0, 26, 34); wCtx.drawImage(f[(t % 3.4) < .12 ? 1 : 0], 0, 0); }
     requestAnimationFrame(frame);
   }
