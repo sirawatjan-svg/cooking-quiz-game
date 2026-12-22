@@ -116,10 +116,15 @@ label{display:block;font:500 15px Mitr,sans-serif;color:var(--gold);margin-botto
 .nosel canvas{touch-action:none}
 
 /* ห้องรอนักเรียน: ฉากตลาดนัดครึ่งบน แผงข้อความครึ่งล่าง */
-#vWait.solid{background:#0d0a1a;padding:0;gap:0}
-#vWait .wscene{position:absolute;left:0;top:0;width:100%;height:57%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated}
-#vWait::before{content:'';position:absolute;left:0;right:0;top:0;height:57%;z-index:1;pointer-events:none;background:linear-gradient(rgba(13,10,26,.55),rgba(13,10,26,0) 32%,rgba(13,10,26,0) 78%,rgba(13,10,26,.85))}
-#vWait .center{position:absolute;left:0;right:0;bottom:0;margin:0;padding:3.2cqw 4cqw 4.4cqw;z-index:2;gap:2.2cqw;background:linear-gradient(rgba(13,10,26,0),#0d0a1a 9%)}
+#vWait.solid,#vEnd.solid{background:#0d0a1a;padding:0;gap:0}
+#vWait .wscene,#vEnd .wscene{position:absolute;left:0;top:0;width:100%;height:57%;object-fit:cover;object-position:50% 100%;image-rendering:pixelated}
+#vWait::before,#vEnd::before{content:'';position:absolute;left:0;right:0;top:0;height:57%;z-index:1;pointer-events:none;background:linear-gradient(rgba(13,10,26,.55),rgba(13,10,26,0) 32%,rgba(13,10,26,0) 78%,rgba(13,10,26,.85))}
+#vWait .center,#vEnd .center{position:absolute;left:0;right:0;bottom:0;margin:0;padding:3.2cqw 4cqw 4.4cqw;z-index:2;gap:2.2cqw;background:linear-gradient(rgba(13,10,26,0),#0d0a1a 9%)}
 #vWait #wChef{display:none}
 #vWait .center h2{font-size:7.4cqw}
+#vEnd .wscene,#vEnd::before{height:50%}
+#vEnd .center{gap:1.6cqw;padding-top:2cqw}
+#vEnd .center h2{font-size:7cqw}
+#vEnd .rank{font-size:15cqw}
+#vEnd .stats{padding:2cqw!important}
 #vWait .mute{z-index:9}
