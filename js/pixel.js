@@ -455,10 +455,11 @@
       const seen = {};
       list.forEach(c => {
         seen[c.id] = 1;
-        if (crewMap[c.id]) { crewMap[c.id].name = c.n || ''; return; }
+        if (crewMap[c.id]) { const o = crewMap[c.id]; o.name = c.n || ''; o.me = !!c.me; if (c.lo !== undefined) { o.lo = c.lo; o.hi = c.hi; } return; }
         const i = 100 + (++crewSeq); let f;
         try { f = chefFrames(Object.assign({}, c.chef, { plain: 1 })); } catch (e) { f = chefFrames(Object.assign({ plain: 1 }, PRESETS[0])); }
-        const w = { p: c.chef, f, i, id: c.id, name: c.n || '', crew: true, born: 0, x: 60 + Math.random() * (W - 120), v: (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 6), st: 'walk', want: Math.random() < .55 ? Math.floor(Math.random() * 7) : -1, bt: 0, dur: 2.6, bag: i % 4 };
+        const w = { p: c.chef, f, i, id: c.id, name: c.n || '', crew: true, me: !!c.me, born: 0, x: 60 + Math.random() * (W - 120), v: (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 6), st: 'walk', want: Math.random() < .55 ? Math.floor(Math.random() * 7) : -1, bt: 0, dur: 2.6, bag: i % 4 };
+        if (c.lo !== undefined) { w.lo = c.lo; w.hi = c.hi; w.x = c.lo + Math.random() * (c.hi - c.lo); }
         crewMap[c.id] = w; walkers.push(w);
       });
       Object.keys(crewMap).forEach(id => { if (!seen[id]) { walkers.splice(walkers.indexOf(crewMap[id]), 1); delete crewMap[id]; } });
@@ -472,7 +473,8 @@
         if (w.crew) w.age = (w.age || 0) + dt;
         if (w.st === 'walk') {
           w.x += w.v * dt;
-          if (w.x > W + 16 || w.x < -34) { w.x = w.v > 0 ? -30 : W + 14; w.want = Math.random() < .3 ? -1 : Math.floor(Math.random() * 7); }
+          if (w.lo !== undefined) { if (w.x < w.lo) { w.x = w.lo; w.v = Math.abs(w.v); } else if (w.x > w.hi) { w.x = w.hi; w.v = -Math.abs(w.v); } }
+          else if (w.x > W + 16 || w.x < -34) { w.x = w.v > 0 ? -30 : W + 14; w.want = Math.random() < .3 ? -1 : Math.floor(Math.random() * 7); }
           if (w.want >= 0 && Math.abs(w.x - (stalls[w.want].x + 17)) < 2 && !serve[w.want]) { w.st = 'buy'; w.bt = 0; w.dur = 2.4 + Math.random() * 1.4; serve[w.want] = { t: 0 }; w.x = stalls[w.want].x + 17; }
         } else {
           w.bt += dt;
@@ -618,15 +620,16 @@
       const v = X.createRadialGradient(cv.width / 2, cv.height * .45, cv.height * .35, cv.width / 2, cv.height * .45, cv.width * .62);
       v.addColorStop(0, 'rgba(8,5,20,0)'); v.addColorStop(1, 'rgba(8,5,20,.5)');
       X.fillStyle = v; X.fillRect(0, 0, cv.width, cv.height);
-      const crewN = walkers.reduce((n, w) => n + (w.crew ? 1 : 0), 0);
+      const T0 = t, crewN = walkers.reduce((n, w) => n + (w.crew ? 1 : 0), 0);
       if (crewN) {
         const fs = Math.max(11, Math.round(5.6 * s)); X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.font = `500 ${fs}px Mitr, sans-serif`; X.lineJoin = 'round'; X.lineWidth = Math.max(3, fs * .3);
         walkers.forEach(w => {
           if (!w.crew || !w.name || w._x === undefined) return;
-          if (crewN > 16 && !(w.st === 'buy' || (w.age || 0) < 6)) return; /* คนเยอะ: โชว์ชื่อเฉพาะคนที่เพิ่งเข้า/กำลังซื้อ ไม่ให้ชื่อทับกัน */
+          if (crewN > 16 && !w.me && !(w.st === 'buy' || (w.age || 0) < 6)) return; /* คนเยอะ: โชว์ชื่อเฉพาะคนที่เพิ่งเข้า/กำลังซื้อ ไม่ให้ชื่อทับกัน */
           let nm = w.name; if (nm.length > 9) nm = nm.slice(0, 8) + '…';
           const px = (w._x + 13) * s, py = (w._y - (w._b ? 21 : 3) - (w.i % 3) * 6) * s;
-          X.strokeStyle = '#0d0a1a'; X.strokeText(nm, px, py); X.fillStyle = '#fff6e0'; X.fillText(nm, px, py);
+          X.strokeStyle = '#0d0a1a'; X.strokeText(nm, px, py); X.fillStyle = w.me ? '#ffd23a' : '#fff6e0'; X.fillText(nm, px, py);
+          if (w.me) { const ay = py - fs * 1.15 + Math.sin(T0 * 6) * fs * .18, aw = fs * .5; X.beginPath(); X.moveTo(px - aw, ay - aw); X.lineTo(px + aw, ay - aw); X.lineTo(px, ay + aw * .3); X.closePath(); X.lineWidth = Math.max(2, fs * .2); X.strokeStyle = '#0d0a1a'; X.stroke(); X.fillStyle = '#ffd23a'; X.fill(); X.lineWidth = Math.max(3, fs * .3); }
         });
       }
     }
