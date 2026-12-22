@@ -59,6 +59,12 @@
   function glowFlat(ctx, s, x, y, r, col, a, k = .32) {
     ctx.save(); ctx.translate(x * s, y * s); ctx.scale(1, k); glow(ctx, s, 0, 0, r, col, a); ctx.restore();
   }
+  function sceneExt(W, H, band) {
+    const s1 = W / 480; let ext = Math.round(band / s1) + 4;
+    if (!(s1 >= H / (270 + ext))) ext = Math.round(270 * band / (H - band)) + 4;
+    if (W / H >= 1) ext = Math.max(ext, Math.round(H / s1) - 270);
+    return Math.max(10, Math.min(200, ext));
+  }
   function fit(cv, W) {
     const w = cv.clientWidth || W * 2, s = Math.max(1, Math.ceil(w * (window.devicePixelRatio || 1) / W));
     if (cv.width !== W * s) { cv.width = W * s; cv.height = Math.round(cv.width * (cv._h || 1) / W); }
@@ -442,11 +448,28 @@
       { skin: 0, hair: 5, hairCol: 0, hat: 3, apron: 3 }, { skin: 2, hair: 0, hairCol: 2, hat: 3, apron: 4 }
     ];
     const walkers = PEOPLE.map((p, i) => ({ p: Object.assign({ plain: 1 }, p), f: chefFrames(Object.assign({ plain: 1 }, p)), i, x: (i * 47 + 13) % (W + 40) - 20, v: (i % 2 ? -1 : 1) * (7 + (i * 5) % 7), st: 'walk', want: i % 3 === 2 ? -1 : (i * 3) % 7, bt: 0, dur: 2.6, bag: i % 3 }));
+    if (opts.ambient === false) walkers.length = 0;
+    // เชฟนักเรียน (ห้องรอของครู): ทุกคนที่เข้าห้องจะโผล่มาเดินในตลาด มีป้ายชื่อ
+    const crewMap = {}; let crewSeq = 0;
+    function setCrew(list) {
+      const seen = {};
+      list.forEach(c => {
+        seen[c.id] = 1;
+        if (crewMap[c.id]) { crewMap[c.id].name = c.n || ''; return; }
+        const i = 100 + (++crewSeq); let f;
+        try { f = chefFrames(Object.assign({}, c.chef, { plain: 1 })); } catch (e) { f = chefFrames(Object.assign({ plain: 1 }, PRESETS[0])); }
+        const w = { p: c.chef, f, i, id: c.id, name: c.n || '', crew: true, born: 0, x: 60 + Math.random() * (W - 120), v: (Math.random() < .5 ? -1 : 1) * (6 + Math.random() * 6), st: 'walk', want: Math.random() < .55 ? Math.floor(Math.random() * 7) : -1, bt: 0, dur: 2.6, bag: i % 4 };
+        crewMap[c.id] = w; walkers.push(w);
+      });
+      Object.keys(crewMap).forEach(id => { if (!seen[id]) { walkers.splice(walkers.indexOf(crewMap[id]), 1); delete crewMap[id]; } });
+    }
     const serve = new Array(7).fill(null), coins = [];
     const BAGS = ['#fff1dc', '#ffd23a', '#9be07f', '#ff9ec4'];
     function lifeStep(dt) {
       for (let i = 0; i < 7; i++) if (serve[i]) { serve[i].t += dt; if (serve[i].t > 1.3) serve[i] = null; }
       walkers.forEach(w => {
+        if (w.born !== undefined && w.born < 1) w.born += dt;
+        if (w.crew) w.age = (w.age || 0) + dt;
         if (w.st === 'walk') {
           w.x += w.v * dt;
           if (w.x > W + 16 || w.x < -34) { w.x = w.v > 0 ? -30 : W + 14; w.want = Math.random() < .3 ? -1 : Math.floor(Math.random() * 7); }
@@ -547,8 +570,10 @@
       // ผู้คนเดินและแวะซื้อของ
       walkers.forEach(w => {
         const buying = w.st === 'buy', step = buying ? Math.floor(w.bt * 4) % 2 : Math.floor(t * 6 + w.i) % 2, y = 232 - step, xx = Math.round(w.x) + (!buying && step ? (w.v > 0 ? 1 : -1) : 0);
+        w._x = xx; w._y = y; w._b = buying && w.bt > .15 && w.bt < Math.min(w.dur - .2, 1.6);
         L.globalAlpha = .4; P(L, xx + 5, 266, 16, 2, '#000000'); L.globalAlpha = 1;
         L.save(); if (!buying && w.v < 0) { L.translate(xx + 26, y); L.scale(-1, 1); L.drawImage(w.f[0], 0, 0); } else L.drawImage(w.f[buying && w.bt % 1.7 > 1.55 ? 1 : 0], xx, y); L.restore();
+        if (w.born !== undefined && w.born < .7) { const k = w.born / .7; L.globalAlpha = 1 - k; [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.4], [0, 1.4], [-1.4, 0], [1.4, 0]].forEach(([dx, dy], q) => P(L, xx + 13 + dx * (4 + k * 16), y + 16 + dy * (4 + k * 18), 2, 2, q % 2 ? '#ffe36a' : '#ffffff')); L.globalAlpha = 1; }
         const hold = !buying || w.bt > 1, bx = buying ? xx + 19 : (w.v < 0 ? xx + 1 : xx + 19);
         if (hold) { P(L, bx + 1, y + 24, 1, 3, '#cfc6b8'); P(L, bx + 4, y + 24, 1, 3, '#cfc6b8'); P(L, bx, y + 26, 6, 7, BAGS[w.bag]); }
         if (buying && w.bt > .15 && w.bt < Math.min(w.dur - .2, 1.6)) { const bxx = xx + 4, byy = y - 17; P(L, bxx - 1, byy - 1, 18, 17, OUT); P(L, bxx, byy, 16, 15, '#fff6e6'); P(L, bxx + 6, byy + 15, 4, 2, OUT); P(L, bxx + 7, byy + 14, 2, 2, '#fff6e6'); L.drawImage(icon(stalls[w.want].m.key), bxx + 1, byy + 1, 14, 14); }
@@ -593,8 +618,19 @@
       const v = X.createRadialGradient(cv.width / 2, cv.height * .45, cv.height * .35, cv.width / 2, cv.height * .45, cv.width * .62);
       v.addColorStop(0, 'rgba(8,5,20,0)'); v.addColorStop(1, 'rgba(8,5,20,.5)');
       X.fillStyle = v; X.fillRect(0, 0, cv.width, cv.height);
+      const crewN = walkers.reduce((n, w) => n + (w.crew ? 1 : 0), 0);
+      if (crewN) {
+        const fs = Math.max(11, Math.round(5.6 * s)); X.textAlign = 'center'; X.textBaseline = 'alphabetic'; X.font = `500 ${fs}px Mitr, sans-serif`; X.lineJoin = 'round'; X.lineWidth = Math.max(3, fs * .3);
+        walkers.forEach(w => {
+          if (!w.crew || !w.name || w._x === undefined) return;
+          if (crewN > 16 && !(w.st === 'buy' || (w.age || 0) < 6)) return; /* คนเยอะ: โชว์ชื่อเฉพาะคนที่เพิ่งเข้า/กำลังซื้อ ไม่ให้ชื่อทับกัน */
+          let nm = w.name; if (nm.length > 9) nm = nm.slice(0, 8) + '…';
+          const px = (w._x + 13) * s, py = (w._y - (w._b ? 21 : 3) - (w.i % 3) * 6) * s;
+          X.strokeStyle = '#0d0a1a'; X.strokeText(nm, px, py); X.fillStyle = '#fff6e0'; X.fillText(nm, px, py);
+        });
+      }
     }
-    return { draw, life: () => ({ buying: walkers.filter(w => w.st === 'buy').length, walking: walkers.filter(w => w.st === 'walk').length, fire: fire.length, serve: serve.filter(Boolean).length, fireAt: fire.map(f => [Math.round(f.x), Math.round(f.y), +f.t.toFixed(2)]) }) };
+    return { draw, setCrew, life: () => ({ buying: walkers.filter(w => w.st === 'buy').length, walking: walkers.filter(w => w.st === 'walk').length, fire: fire.length, serve: serve.filter(Boolean).length, fireAt: fire.map(f => [Math.round(f.x), Math.round(f.y), +f.t.toFixed(2)]) }) };
   }
 
   /* ---------- แถวเชฟ ---------- */
@@ -621,5 +657,5 @@
     };
   }
 
-  window.PX = { Buf, mk, P, mix, dark, lite, rgba, glow, glowFlat, fit, OUT, CHEF, PRESETS, MENUS, chefFrames, icon, star, market, lineup };
+  window.PX = { Buf, mk, P, mix, dark, lite, rgba, glow, glowFlat, fit, OUT, CHEF, PRESETS, MENUS, chefFrames, icon, star, market, lineup, sceneExt };
 })();
