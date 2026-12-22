@@ -51,7 +51,9 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0a1a}
     <p class="foot">ตอบคำถามให้ถูก แล้วไปทำอาหารที่ <b>ตลาดนัดยามเย็น</b> · แต้มเชฟมากที่สุดชนะ</p>
   </nav>
 </main>
-<script src="js/pixel.js?v=20261222d"></script>
+<script src="js/pixel.js?v=20261222f"></script>
+<script src="js/kitchen.js?v=20261222"></script>
+<script src="js/homemusic.js?v=20261222" data-mode="home"></script>
 <script src="js/title.js?v=20261222"></script>
 <script>
 (() => {
@@ -61,10 +63,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0a1a}
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function plan() {
     const W = stage.clientWidth, H = stage.clientHeight, band = document.querySelector('.bottom').offsetHeight + 8;
-    const portrait = W / H < 1, s1 = W / 480; let ext = Math.round(band / s1) + 4;
-    if (!(s1 >= H / (270 + ext))) ext = Math.round(270 * band / (H - band)) + 4;
-    if (!portrait) ext = Math.max(ext, Math.round(H / s1) - 270); /* จอแนวนอน: ให้เห็นครบ 7 ร้าน ไม่ตัดขอบ */
-    return { ext: Math.max(10, Math.min(200, ext)), key: (portrait ? 'p' : 'l') };
+    const portrait = W / H < 1; /* จอแนวนอน: ให้เห็นครบ 7 ร้าน ไม่ตัดขอบ (ดู PX.sceneExt) */
+    return { ext: PX.sceneExt(W, H, band), key: (portrait ? 'p' : 'l') };
   }
   function build() {
     const p = plan(); if (market && mode === p.key + p.ext) return; mode = p.key + p.ext;
