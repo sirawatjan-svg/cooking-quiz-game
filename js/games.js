@@ -190,22 +190,22 @@
   G.kaprao = {
     key: 'kaprao', sizzles: true, fail: 'ไหม้',
     intro: ['ใส่ของตามลำดับ: <b>พริกกระเทียม → หมูสับ → ใบกะเพรา</b>', 'แล้ว<b>หมุนนิ้วเป็นวงกลม</b>เพื่อผัด', 'หมุนให้เข็มความเร็วอยู่ในแถบเหลือง', 'หมุนแรงไป ของจะกระเด็น'],
-    enter: () => ({ i: 0, miss: 0, btn: shuffle(['chili', 'pork', 'basil']), fly: [], ang: null, turn: 0, spd: 0, rot: 0, prog: 0, spill: 0, warn: 0, tm: 0, zl: 1.05, zh: 1.65 }),
+    enter: () => ({ i: 0, miss: 0, btn: shuffle(['chili', 'pork', 'basil']), fly: [], ang: null, turn: 0, spd: 0, rot: 0, prog: 0, spill: 0, warn: 0, tm: 0, zl: 1.5, zh: 2.3 }),
     hint: s => s.i < 3 ? 'แตะวัตถุดิบตามลำดับ' : 'หมุนนิ้วเป็นวงกลมบนกระทะ',
     guide(s) {
       if (s.i < 3) return { id: 'kaprao1', top: 96, type: 'tap', x: 34 + s.btn.indexOf('chili') * 56, y: 262, text: ['ใส่ของตามเลข 1 → 2 → 3', 'เริ่มจากพริกกระเทียม'] };
-      return { id: 'kaprao2', type: 'circle', x: WX, y: WY, r: 44, text: ['หมุนนิ้วเป็นวงกลมบนกระทะ', 'ให้ขีดขาวอยู่ในแถบเหลือง', 'แถบเหลืองเลื่อนได้ ปรับความเร็วตาม', 'ช้าไปไม่สุก เร็วไปกระเด็น'] };
+      return { id: 'kaprao2', type: 'circle', x: WX, y: WY, r: 44, text: ['หมุนนิ้วเป็นวงกลมบนกระทะ สบาย ๆ', 'ราววินาทีละ 2 รอบ ให้ขีดขาวอยู่ในแถบเหลือง', 'แถบเหลืองเลื่อนได้ ปรับความเร็วตาม', 'ช้าไปไม่สุก เร็วไปกระเด็น'] };
     },
     update(g, s, dt) {
       s.fly.forEach(f => { f.t = Math.min(1, f.t + dt * 3); });
       if (s.i < 3 || g.ending) return;
-      s.tm += dt; const zc = 1.35 + .28 * Math.sin(s.tm * 1.1); s.zl = zc - .3; s.zh = zc + .3;
+      s.tm += dt; const zc = 1.9 + .28 * Math.sin(s.tm * .9); s.zl = zc - .36; s.zh = zc + .36;
       const raw = s.turn / 6.2832 / Math.max(dt, .001); s.turn = 0;
       s.spd += (raw - s.spd) * Math.min(1, dt * 5);
       s.rot += s.spd * dt * 5; s.warn -= dt;
       if (s.spd >= s.zl && s.spd <= s.zh) { s.prog = Math.min(1, s.prog + dt / 5); if (Math.random() < dt * 14) g.puff(60 + Math.random() * 60, WY - 6, '#ece8f4'); if (s.prog >= 1) { g.pop('หอมฟุ้ง!', '#ffe36b', 90, 140); g.burst(WX, WY, 24, ['#ffb02a', '#ffe36b'], 120); g.done(.8); } }
-      else { s.prog = Math.max(0, s.prog - dt * .22); }
-      if (s.spd > 2.4 && s.prog < 1) { s.spill += dt; if (Math.random() < dt * 20) g.burst(WX + (Math.random() - .5) * 90, WY - 8, 2, ['#9a5a34', '#3f9b3a'], 160); if (s.warn <= 0) { s.warn = .8; g.sfx.bad(); g.pop('แรงไป!', '#ff5a4a', 90, 140); } }
+      else { s.prog = Math.max(0, s.prog - dt * .2); }
+      if (s.spd > 3.2 && s.prog < 1) { s.spill += dt; if (Math.random() < dt * 20) g.burst(WX + (Math.random() - .5) * 90, WY - 8, 2, ['#9a5a34', '#3f9b3a'], 160); if (s.warn <= 0) { s.warn = .8; g.sfx.bad(); g.pop('แรงไป!', '#ff5a4a', 90, 140); } }
       g.sfx.level(Math.min(1, s.spd / 2));
     },
     down(g, s, x, y) {
@@ -240,9 +240,9 @@
       s.fly.forEach(f => { if (f.t < 1) g.img(ing(g, f.k), f.x + (WX - 10 - f.x) * f.t, 244 + (WY - 16 - 244) * f.t - Math.sin(f.t * Math.PI) * 40); });
       if (s.i < 3) s.btn.forEach((k, n) => { const bx = 10 + n * 56; g.box(bx, 244, 48, 44, s.fly.some(f => f.k === k) ? '#8a7a9a' : '#fff1dc'); if (!s.fly.some(f => f.k === k)) g.img(ing(g, k), bx + 14, 248); });
       else {
-        g.P(15, 242, 150, 16, '#140c1e'); const z = (a, b, c) => g.P(18 + a / 3.5 * 144, 245, (b - a) / 3.5 * 144, 10, c);
-        z(0, s.zl, '#4a3d5e'); z(s.zl, s.zh, '#ffe36b'); z(s.zh, 2.4, '#c98a2e'); z(2.4, 3.5, '#b8342a');
-        g.P(17 + Math.min(3.45, s.spd) / 3.5 * 144, 239, 3, 22, '#ffffff');
+        g.P(15, 242, 150, 16, '#140c1e'); const z = (a, b, c) => g.P(18 + a / 4.5 * 144, 245, (b - a) / 4.5 * 144, 10, c);
+        z(0, s.zl, '#4a3d5e'); z(s.zl, s.zh, '#ffe36b'); z(s.zh, 3.2, '#c98a2e'); z(3.2, 4.5, '#b8342a');
+        g.P(17 + Math.min(4.45, s.spd) / 4.5 * 144, 239, 3, 22, '#ffffff');
         g.P(15, 270, 150, 12, '#140c1e'); g.P(18, 273, 144 * s.prog, 6, '#7ed36b');
       }
     },
