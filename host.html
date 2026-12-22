@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>จอครู · ครัวน้อยนักปราชญ์</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/board.css">
+</head>
+<body>
+<div class="shell">
+  <h1>ครัวน้อยนักปราชญ์</h1>
+  <p class="lede" id="mode"></p>
+
+  <!-- 1 ตั้งค่า -->
+  <section id="vSetup">
+    <div class="grid2">
+      <div class="panel">
+        <label for="title">ชื่อรอบแข่ง</label>
+        <input id="title" value="ครัวน้อยนักปราชญ์" maxlength="40">
+        <label for="mins" style="margin-top:14px">เวลาแข่ง</label>
+        <select id="mins">
+          <option value="5">5 นาที</option><option value="8" selected>8 นาที</option><option value="10">10 นาที</option>
+          <option value="15">15 นาที</option><option value="20">20 นาที</option><option value="30">30 นาที</option>
+        </select>
+        <p class="small" id="tierInfo" style="margin-top:10px"></p>
+      </div>
+      <div class="panel">
+        <label for="bank">ชุดคำถาม</label>
+        <select id="bank"></select>
+        <label for="paste" style="margin-top:14px">หรือวางคำถามเพิ่ม (ไม่บังคับ)</label>
+        <textarea id="paste" placeholder="คำถาม|ตัวเลือก A|B|C|D|เฉลย (A-D)|คำอธิบาย  — หนึ่งบรรทัดต่อหนึ่งข้อ"></textarea>
+        <p class="small" id="qInfo" style="margin-top:8px"></p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:18px"><button class="pbtn go" id="create" type="button">เปิดห้อง</button><span class="small" id="err" style="color:#ffb0a0"></span></div>
+  </section>
+
+  <!-- 2 ล็อบบี้ -->
+  <section id="vLobby" hidden>
+    <div class="grid2">
+      <div>
+        <div class="codebox"><div class="small" style="color:#555">รหัสห้อง</div><div class="code" id="code">----</div><div id="qr"></div><div class="url" id="joinUrl"></div></div>
+      </div>
+      <div class="panel">
+        <h3>เชฟในห้อง <span class="num" id="cnt">0</span> คน</h3>
+        <div class="crew" id="crew" style="margin-top:12px;max-height:340px;overflow:auto"></div>
+        <div class="row" style="margin-top:16px"><button class="pbtn go" id="start" type="button" disabled>เริ่มแข่ง</button><button class="pbtn alt" id="music" type="button">เพลง: เปิด</button></div>
+        <hr style="border:0;border-top:2px solid var(--line);margin:18px 0">
+        <h3 style="font-size:17px">รีโมตบนมือถือครู</h3>
+        <p class="small">สแกนด้วยมือถือของครู เพื่อหยุดเกม เปิดชั่วโมงเร่งด่วน และดูข้อที่ห้องพลาดบ่อย ขณะเดินดูห้อง</p>
+        <div id="qr2"></div><p class="small" id="remoteUrl" style="word-break:break-all"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 แข่ง / ผล -->
+  <section id="vGame" hidden>
+    <div class="proj" id="proj"><div class="bdwrap"><div class="bd" id="bd"></div></div></div>
+    <div class="bar2">
+      <button class="pbtn alt" id="pause" type="button">หยุดเกม</button>
+      <button class="pbtn" id="rush" type="button">ชั่วโมงเร่งด่วน (60 วิ)</button>
+      <button class="pbtn alt" id="mus" type="button">เพลง: เปิด</button>
+      <button class="pbtn alt" id="snd" type="button">เสียงจอครู: เปิด</button>
+      <button class="pbtn alt" id="full" type="button">ดูเต็มจอ</button>
+      <button class="pbtn red" id="endNow" type="button">จบเกมเลย</button>
+    </div>
+    <div class="bar2" id="endBar" hidden>
+      <button class="pbtn" id="showAll" type="button">คะแนนทุกคน</button>
+      <button class="pbtn alt" id="csv" type="button">บันทึกคะแนน (CSV)</button>
+      <button class="pbtn go" id="again" type="button">เปิดห้องใหม่</button>
+    </div>
+    <p class="small" id="status"></p>
+  </section>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/net.js"></script>
+<script src="js/pixel.js"></script>
+<script src="js/kitchen.js"></script>
+<script src="js/board.js"></script>
+<script src="js/qs.js"></script>
+<script src="js/host.js"></script>
+</body>
+</html>
