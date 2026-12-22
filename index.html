@@ -2,61 +2,67 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#130f33">
 <title>ครัวน้อยนักปราชญ์</title>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
 <style>
-body{min-height:100%;background:radial-gradient(ellipse at 50% 0,#3a1f66 0,#15102a 55%,#0d0a1a 100%) fixed}
-.home{max-width:1040px;margin:0 auto;padding:18px 14px 40px;text-align:center}
-.sky{position:relative;height:0}
-.stars-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.stars-bg i{position:absolute;width:3px;height:3px;background:#fff1dc;animation:tw 2.4s steps(2) infinite}
-@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
-.logo{margin:18px auto 4px;animation:bob 2.6s steps(4) infinite;filter:drop-shadow(0 0 18px rgba(255,160,60,.45))}
-@keyframes bob{50%{transform:translateY(-6px)}}
-.hint{font:500 15px Mitr,sans-serif;color:var(--cream);margin:0 0 14px;letter-spacing:.5px}
+html,body{height:100%;margin:0;overflow:hidden;background:#0d0a1a}
+/* ทุกอย่างอยู่ในเฟรมเดียวเต็มจอ: ฉากตลาดเป็นพื้นหลัง ชื่อเกมอยู่บน เมนูอยู่ล่าง */
+.stage{position:relative;height:100vh;height:100dvh;min-height:420px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(#130f33,#0d0a1a)}
+.scene{position:absolute;inset:0;z-index:0}
+.scene canvas{width:100%;height:100%;object-fit:cover;object-position:50% 64%;image-rendering:pixelated;display:block}
+.stage::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(13,10,26,.78) 0,rgba(13,10,26,0) 26%,rgba(13,10,26,0) 62%,rgba(13,10,26,.9) 100%)}
+.top,.bottom{position:relative;z-index:2;width:100%;text-align:center;padding:0 14px}
+.top{padding-top:max(16px,env(safe-area-inset-top))}
+.logo{margin:0 auto;animation:bob 2.6s steps(4) infinite;filter:drop-shadow(0 0 16px rgba(255,150,50,.5))}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.hint{font:500 clamp(13px,1.9vh,17px) Mitr,sans-serif;color:var(--cream);margin:6px 0 0;text-shadow:2px 2px 0 var(--deep),-1px -1px 0 var(--deep),1px -1px 0 var(--deep),-1px 1px 0 var(--deep)}
 .hint b{color:var(--gold);font-weight:500}
-.scene{position:relative;border:4px solid var(--deep);box-shadow:0 0 0 3px #4a3a70,0 0 40px rgba(255,140,60,.28),6px 6px 0 var(--deep);background:#000;line-height:0}
-.scene canvas{width:100%;height:auto;image-rendering:pixelated;display:block}
-.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin:24px 0 8px}
-.btns .pbtn{text-decoration:none;display:inline-grid;place-items:center;min-width:210px;min-height:58px;font-size:20px;animation:none}
-.btns .pbtn small{display:block;font:400 12px "IBM Plex Sans Thai",sans-serif;opacity:.75;margin-top:-2px}
+.bottom{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.btns{display:flex;gap:14px;justify-content:center;align-items:stretch;max-width:860px;margin:0 auto}
+.btns .pbtn{flex:1 1 0;text-decoration:none;display:grid;place-items:center;align-content:center;min-height:64px;font-size:clamp(16px,2.6vh,22px);padding:8px 10px;line-height:1.2}
+.btns .pbtn small{display:block;font:400 clamp(11px,1.6vh,13px) "IBM Plex Sans Thai",sans-serif;opacity:.78;margin-top:1px}
 .btns .pbtn:hover{filter:brightness(1.08)}
-.foot{font-size:13px;color:var(--mute);margin-top:18px}
-.kitchen-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 0}
-.kitchen-row>span{font:500 13px Mitr,sans-serif;color:var(--cream);background:#2a1f4a;border:2px solid var(--deep);padding:3px 9px}
-.kitchen-row .stars{font-size:11px;background:none;border:0;padding:0}
-@media (prefers-reduced-motion:reduce){.logo,.stars-bg i{animation:none}}
-@media (max-width:560px){.btns .pbtn{min-width:100%}}
+.foot b{color:var(--gold);font-weight:500}
+.foot{margin:10px 0 0;font:500 clamp(12px,1.8vh,15px) Mitr,sans-serif;color:var(--cream);text-shadow:1px 1px 0 var(--deep)}
+@media (max-aspect-ratio:1/1){
+  /* จอตั้ง (มือถือ): ฉากเต็มความกว้างอยู่กลางจอ เลื่อนกล้องช้า ๆ ผ่านร้านทั้ง 7 ไล่ขอบเข้าท้องฟ้า/พื้น เมนูเรียงลง */
+  .scene{inset:auto 0;top:15%;height:46%}
+  .scene canvas{height:100%;object-fit:cover;object-position:50% 50%;animation:pan 26s ease-in-out infinite alternate;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
+  .stage::before{background:none}
+  .btns{flex-direction:column;gap:10px;max-width:420px}
+  .btns .pbtn{min-height:56px}
+}
+@keyframes pan{from{object-position:6% 50%}to{object-position:94% 50%}}
+@media (prefers-reduced-motion:reduce){.scene canvas{animation:none!important}}
+@media (max-height:560px){.foot{display:none}.btns .pbtn small{display:none}.btns .pbtn{min-height:48px}}
+@media (prefers-reduced-motion:reduce){.logo{animation:none}}
 </style>
 </head>
 <body>
-<div class="stars-bg" id="stars" aria-hidden="true"></div>
-<main class="home">
-  <h1 class="logo" id="logo" data-pxtitle data-text="ครัวน้อยนักปราชญ์" data-lines="ครัวน้อย|นักปราชญ์" data-max="30">ครัวน้อยนักปราชญ์</h1>
-  <p class="hint">ตอบคำถามให้ถูก แล้วไปทำอาหารที่ <b>ตลาดนัดยามเย็น</b> · แต้มเชฟมากที่สุดชนะ</p>
+<main class="stage">
   <div class="scene"><canvas id="market" aria-label="ฉากตลาดนัดยามเย็น มีร้านอาหาร 7 ร้านเรียงกัน ไฟระย้า และเชฟประจำร้าน"></canvas></div>
-  <div class="kitchen-row" id="shops" aria-label="ร้านทั้ง 7"></div>
-  <div class="btns">
-    <a class="pbtn go" href="play.html">นักเรียน เข้าห้อง<small>สแกน QR หรือใส่รหัสห้อง 4 หลัก</small></a>
-    <a class="pbtn" href="practice.html">ลองเล่นมินิเกม<small>ลองก่อนเลือกร้าน ไม่นับแต้ม</small></a>
-    <a class="pbtn alt" href="host.html">ครู เปิดห้อง<small>ตั้งชุดคำถาม ฉายจอตลาด</small></a>
-  </div>
-  <p class="foot">เล่นได้บนมือถือทุกเครื่อง ไม่ต้องสมัครสมาชิก</p>
+  <header class="top">
+    <h1 class="logo" id="logo" data-pxtitle data-text="ครัวน้อยนักปราชญ์" data-lines="ครัวน้อย|นักปราชญ์" data-max="30">ครัวน้อยนักปราชญ์</h1>
+  </header>
+  <nav class="bottom" aria-label="เมนูหลัก">
+    <div class="btns">
+      <a class="pbtn go" href="play.html">นักเรียน เข้าห้อง<small>สแกน QR หรือใส่รหัสห้อง 4 หลัก</small></a>
+      <a class="pbtn" href="practice.html">ลองเล่นมินิเกม<small>ลองก่อนเลือกร้าน ไม่นับแต้ม</small></a>
+      <a class="pbtn alt" href="host.html">ครู เปิดห้อง<small>ตั้งชุดคำถาม ฉายจอตลาด</small></a>
+    </div>
+    <p class="foot">ตอบคำถามให้ถูก แล้วไปทำอาหารที่ <b>ตลาดนัดยามเย็น</b> · แต้มเชฟมากที่สุดชนะ</p>
+  </nav>
 </main>
-<script src="js/pixel.js"></script>
-<script src="js/title.js"></script>
+<script src="js/pixel.js?v=20261222"></script>
+<script src="js/title.js?v=20261222"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const st = $('stars'); let h = '';
-  for (let i = 0; i < 46; i++) { const x = (i * 37.7 % 100).toFixed(1), y = (i * 53.3 % 100).toFixed(1); h += `<i style="left:${x}%;top:${y}%;animation-delay:${(i % 7) * .33}s"></i>`; }
-  st.innerHTML = h;
+  if (innerHeight < 720 && innerWidth >= 560) $('logo').dataset.scale = '2';
   PXT.mountAll();
-  const { MENUS, icon } = PX; const SHORT = { moo: 'หมูปิ้ง', burger: 'เบอร์เกอร์', kaprao: 'กะเพรา', somtam: 'ส้มตำ', sushi: 'ซูชิ', tomyum: 'ต้มยำ', cake: 'เค้ก' };
-  $('shops').innerHTML = MENUS.map(m => `<span><canvas width="26" height="26" style="width:22px;height:22px;image-rendering:pixelated;vertical-align:-6px;margin-right:4px"></canvas>${SHORT[m.key] || m.name} <span class="stars">${'★'.repeat(m.stars)}</span></span>`).join('');
-  [...$('shops').querySelectorAll('canvas')].forEach((c, i) => c.getContext('2d').drawImage(icon(MENUS[i].key), 0, 0));
   const market = PX.market($('market')); let last = performance.now();
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   function frame(now) { const dt = Math.min(.05, Math.max(0, (now - last) / 1000)); last = now; market.draw(reduce ? 0 : now / 1000, dt); requestAnimationFrame(frame); }
