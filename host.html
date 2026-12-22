@@ -7,8 +7,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Silkscreen&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css?v=20261222">
 <link rel="stylesheet" href="css/board.css?v=20261222">
+<link rel="stylesheet" href="css/host.css?v=20261222">
 </head>
-<body>
+<body class="hostbg">
+<canvas id="bgScene" class="bgscene" aria-hidden="true"></canvas>
 <div class="shell">
   <h1 data-pxtitle data-text="ครัวน้อยนักปราชญ์" data-lines="ครัวน้อย|นักปราชญ์" data-scale="2" data-max="24" style="margin-bottom:6px">ครัวน้อยนักปราชญ์</h1>
   <p class="lede" id="mode"></p>
@@ -38,22 +40,31 @@
   </section>
 
   <!-- 2 ล็อบบี้ -->
-  <section id="vLobby" hidden>
-    <div class="grid2">
-      <div>
-        <div class="codebox"><div class="small" style="color:#555">รหัสห้อง</div><div class="code" id="code">----</div><div id="qr"></div><div class="url" id="joinUrl"></div></div>
+  <section id="vLobby" class="lobby" hidden>
+    <div class="lb-left">
+      <div class="codebox"><div class="small" style="color:#555">รหัสห้อง</div><div class="code" id="code">----</div><div id="qr"></div><div class="url" id="joinUrl"></div></div>
+    </div>
+    <div class="lb-mid">
+      <div class="lb-count"><span class="num" id="cnt">0</span><b>เชฟเข้าห้องแล้ว</b></div>
+      <p class="lb-hint empty" id="lbHint">สแกน QR ด้วยมือถือ แล้วตั้งชื่อกับแต่งเชฟของตัวเอง</p>
+    </div>
+    <div class="panel lb-right">
+      <div class="btns">
+        <button class="pbtn go" id="start" type="button" disabled>เริ่มแข่ง</button>
+        <button class="pbtn alt" id="music" type="button">เพลง: เปิด</button>
+        <button class="pbtn alt" id="remoteBtn" type="button">รีโมตบนมือถือครู</button>
       </div>
-      <div class="panel">
-        <h3>เชฟในห้อง <span class="num" id="cnt">0</span> คน</h3>
-        <div class="crew" id="crew" style="margin-top:12px;max-height:340px;overflow:auto"></div>
-        <div class="row" style="margin-top:16px"><button class="pbtn go" id="start" type="button" disabled>เริ่มแข่ง</button><button class="pbtn alt" id="music" type="button">เพลง: เปิด</button></div>
-        <hr style="border:0;border-top:2px solid var(--line);margin:18px 0">
-        <h3 style="font-size:17px">รีโมตบนมือถือครู</h3>
-        <p class="small">สแกนด้วยมือถือของครู เพื่อหยุดเกม เปิดชั่วโมงเร่งด่วน และดูข้อที่ห้องพลาดบ่อย ขณะเดินดูห้อง</p>
-        <div id="qr2"></div><p class="small" id="remoteUrl" style="word-break:break-all"></p>
-      </div>
+      <div class="crew" id="crew"></div>
     </div>
   </section>
+  <div class="remote-pop" id="remotePop" hidden>
+    <div class="box">
+      <h3>รีโมตบนมือถือครู</h3>
+      <p class="small">สแกนด้วยมือถือของครูเท่านั้น เพื่อหยุดเกม เปิดชั่วโมงเร่งด่วน และดูข้อที่ห้องพลาดบ่อย ขณะเดินดูห้อง</p>
+      <div id="qr2"></div><p class="small" id="remoteUrl" style="word-break:break-all"></p>
+      <button class="pbtn" id="remoteClose" type="button">ปิด</button>
+    </div>
+  </div>
 
   <!-- 3 แข่ง / ผล -->
   <section id="vGame" hidden>
@@ -80,9 +91,10 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="js/config.js?v=20261222"></script>
 <script src="js/net.js?v=20261222"></script>
-<script src="js/pixel.js?v=20261222d"></script>
+<script src="js/pixel.js?v=20261222f"></script>
 <script src="js/title.js?v=20261222"></script>
 <script src="js/kitchen.js?v=20261222"></script>
+<script src="js/homemusic.js?v=20261222" data-mode="home"></script>
 <script src="js/board.js?v=20261222"></script>
 <script src="js/qs.js?v=20261222"></script>
 <script>PXT.mountAll();</script>
