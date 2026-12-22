@@ -1,16 +1,10 @@
-// ============================================================
-// ตั้งค่า Firebase — วางค่าจริงจาก Firebase Console ที่นี่
-// (Project settings → General → Your apps → SDK setup and configuration)
-// ตราบใดที่ยังเป็นค่า PASTE_... เกมจะรันใน "โหมดทดสอบในเครื่อง"
-// (เล่นได้หลายแท็บบนเครื่องเดียวกัน — ไว้ลองระบบก่อนตั้งค่า Firebase)
-// ============================================================
+// ฐานข้อมูลของเกมนี้ใช้โปรเจกต์ fort-war-sg (สิงคโปร์) ร่วมกับศึกป้อมความรู้ แยก path เป็น ck/ — ค่าเว็บแอปสาธารณะ ไม่ใช่รหัสลับ
 const FIREBASE_CONFIG = {
-  apiKey: "AIzaSyC1wA3pAmEgj9G4R15D_ay057T-P8MvcGc",
-  authDomain: "ayutthaya-game.firebaseapp.com",
-  databaseURL: "https://ayutthaya-game-default-rtdb.firebaseio.com",
-  projectId: "ayutthaya-game",
-  storageBucket: "ayutthaya-game.firebasestorage.app",
-  messagingSenderId: "442772422256",
-  appId: "1:442772422256:web:e15fda9d9a7b68c0c73eb5",
-  measurementId: "G-4NE4Y3N3MB"
+  apiKey: "AIzaSyDcfk0FfCauiEQDqIi7BqLNQnm0RA-KZZw",
+  authDomain: "fort-war-sg.firebaseapp.com",
+  databaseURL: "https://fort-war-sg-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "fort-war-sg",
+  storageBucket: "fort-war-sg.firebasestorage.app",
+  messagingSenderId: "631662252734",
+  appId: "1:631662252734:web:89854046e3a69a704244ef"
 };
