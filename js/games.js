@@ -187,29 +187,40 @@
 
   /* ================= ★★ กะเพรา: ใส่ของ แล้วหมุนนิ้วผัด ================= */
   const WX = 90, WY = 176;
+  /* รอบการหมุนต่อวินาที วัดจากเส้นทางนิ้วใน 0.5 วินาทีล่าสุด: หาจุดกลางของเส้นทาง แล้วรวมมุมที่หมุนไป (มีทิศ) ถูไปมาเป็นเส้นตรงไม่นับ */
+  function stirRaw(s) {
+    const tr = s.trail; while (tr.length && s.t - tr[0].t > .5) tr.shift();
+    if (tr.length < 6) return 0;
+    let cx = 0, cy = 0; tr.forEach(p => { cx += p.x; cy += p.y; }); cx /= tr.length; cy /= tr.length;
+    let rad = 0, sxx = 0, syy = 0, sxy = 0; tr.forEach(p => { const dx = p.x - cx, dy = p.y - cy; rad += Math.hypot(dx, dy); sxx += dx * dx; syy += dy * dy; sxy += dx * dy; }); rad /= tr.length;
+    const tt = sxx + syy, disc = Math.sqrt(Math.max(0, tt * tt / 4 - (sxx * syy - sxy * sxy))), l1 = tt / 2 + disc, l2 = tt / 2 - disc;
+    if (rad < 2.2 || Math.sqrt(Math.max(0, l2) / Math.max(1e-6, l1)) < .28) return 0;
+    let sum = 0, prev = Math.atan2(tr[0].y - cy, tr[0].x - cx);
+    for (let i = 1; i < tr.length; i++) { const a = Math.atan2(tr[i].y - cy, tr[i].x - cx); let d = a - prev; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; sum += d; prev = a; }
+    return Math.abs(sum) / 6.2832 / Math.max(.2, tr[tr.length - 1].t - tr[0].t);
+  }
   G.kaprao = {
     key: 'kaprao', sizzles: true, fail: 'ไหม้',
     intro: ['ใส่ของตามลำดับ: <b>พริกกระเทียม → หมูสับ → ใบกะเพรา</b>', 'แล้ว<b>หมุนนิ้วเป็นวงกลม</b>เพื่อผัด', 'หมุนให้เข็มความเร็วอยู่ในแถบเหลือง', 'หมุนแรงไป ของจะกระเด็น'],
-    enter: () => ({ i: 0, miss: 0, btn: shuffle(['chili', 'pork', 'basil']), fly: [], ang: null, turn: 0, spd: 0, rot: 0, prog: 0, spill: 0, warn: 0, tm: 0, zl: 1.5, zh: 2.3 }),
-    hint: s => s.i < 3 ? 'แตะวัตถุดิบตามลำดับ' : 'หมุนนิ้วเป็นวงกลมบนกระทะ',
+    enter: () => ({ i: 0, miss: 0, btn: shuffle(['chili', 'pork', 'basil']), fly: [], ang: null, turn: 0, trail: [], t: 0, spd: 0, rot: 0, prog: 0, spill: 0, warn: 0, tm: 0, zl: 1.4, zh: 2.6 }),
+    hint: s => s.i < 3 ? 'แตะวัตถุดิบตามลำดับ' : 'หมุนนิ้วเป็นวงกลม ตรงไหนก็ได้',
     guide(s) {
       if (s.i < 3) return { id: 'kaprao1', top: 96, type: 'tap', x: 34 + s.btn.indexOf('chili') * 56, y: 262, text: ['ใส่ของตามเลข 1 → 2 → 3', 'เริ่มจากพริกกระเทียม'] };
-      return { id: 'kaprao2', type: 'circle', x: WX, y: WY, r: 44, text: ['หมุนนิ้วเป็นวงกลมบนกระทะ สบาย ๆ', 'ราววินาทีละ 2 รอบ ให้ขีดขาวอยู่ในแถบเหลือง', 'แถบเหลืองเลื่อนได้ ปรับความเร็วตาม', 'ช้าไปไม่สุก เร็วไปกระเด็น'] };
+      return { id: 'kaprao2', type: 'circle', x: WX, y: WY, r: 44, text: ['หมุนนิ้วเป็นวงกลม ตรงไหนของจอก็ได้ สบาย ๆ', 'ราววินาทีละ 2 รอบ ให้ขีดขาวอยู่ในแถบเหลือง', 'แถบเหลืองเลื่อนได้ ปรับความเร็วตาม', 'ช้าไปไม่สุก เร็วไปกระเด็น'] };
     },
     update(g, s, dt) {
       s.fly.forEach(f => { f.t = Math.min(1, f.t + dt * 3); });
       if (s.i < 3 || g.ending) return;
-      s.tm += dt; const zc = 1.9 + .28 * Math.sin(s.tm * .9); s.zl = zc - .36; s.zh = zc + .36;
-      const raw = s.turn / 6.2832 / Math.max(dt, .001); s.turn = 0;
-      s.spd += (raw - s.spd) * Math.min(1, dt * 5);
+      s.tm += dt; s.t += dt; const zc = 2.0 + .2 * Math.sin(s.tm * .9); s.zl = zc - .6; s.zh = zc + .6;
+      s.spd += (stirRaw(s) - s.spd) * Math.min(1, dt * 6); /* วัดรอบจากเส้นทางนิ้วเอง ไม่ผูกกับตำแหน่งกระทะ */
       s.rot += s.spd * dt * 5; s.warn -= dt;
-      if (s.spd >= s.zl && s.spd <= s.zh) { s.prog = Math.min(1, s.prog + dt / 5); if (Math.random() < dt * 14) g.puff(60 + Math.random() * 60, WY - 6, '#ece8f4'); if (s.prog >= 1) { g.pop('หอมฟุ้ง!', '#ffe36b', 90, 140); g.burst(WX, WY, 24, ['#ffb02a', '#ffe36b'], 120); g.done(.8); } }
+      if (s.spd >= s.zl && s.spd <= s.zh) { s.prog = Math.min(1, s.prog + dt / 4.5); if (Math.random() < dt * 14) g.puff(60 + Math.random() * 60, WY - 6, '#ece8f4'); if (s.prog >= 1) { g.pop('หอมฟุ้ง!', '#ffe36b', 90, 140); g.burst(WX, WY, 24, ['#ffb02a', '#ffe36b'], 120); g.done(.8); } }
       else { s.prog = Math.max(0, s.prog - dt * .2); }
-      if (s.spd > 3.2 && s.prog < 1) { s.spill += dt; if (Math.random() < dt * 20) g.burst(WX + (Math.random() - .5) * 90, WY - 8, 2, ['#9a5a34', '#3f9b3a'], 160); if (s.warn <= 0) { s.warn = .8; g.sfx.bad(); g.pop('แรงไป!', '#ff5a4a', 90, 140); } }
+      if (s.spd > 3.8 && s.prog < 1) { s.spill += dt; if (Math.random() < dt * 20) g.burst(WX + (Math.random() - .5) * 90, WY - 8, 2, ['#9a5a34', '#3f9b3a'], 160); if (s.warn <= 0) { s.warn = .8; g.sfx.bad(); g.pop('แรงไป!', '#ff5a4a', 90, 140); } }
       g.sfx.level(Math.min(1, s.spd / 2));
     },
     down(g, s, x, y) {
-      if (s.i >= 3) { s.ang = Math.atan2((y - WY) * 1.6, x - WX); return; }
+      if (s.i >= 3) { s.trail = [{ x, y, t: s.t }]; return; }
       s.btn.forEach((k, n) => {
         const bx = 10 + n * 56;
         if (!inside(x, y, bx, 244, 48, 44) || s.fly.some(f => f.k === k)) return;
@@ -219,11 +230,10 @@
     },
     move(g, s, x, y) {
       if (s.i < 3) return;
-      const a = Math.atan2((y - WY) * 1.6, x - WX);
-      if (s.ang !== null) { let d = a - s.ang; if (d > Math.PI) d -= 6.2832; if (d < -Math.PI) d += 6.2832; s.turn += Math.abs(d); }
-      s.ang = a;
+      const l = s.trail[s.trail.length - 1]; if (l && Math.hypot(x - l.x, y - l.y) < .4) return;
+      s.trail.push({ x, y, t: s.t });
     },
-    up(g, s) { s.ang = null; },
+    up(g, s) { s.trail = []; },
     draw(g, s, t) {
       const good = s.i >= 3 && s.spd >= s.zl && s.spd <= s.zh;
       g.P(34, 206, 112, 12, '#3a3a46'); g.P(34, 206, 112, 2, '#6a6a7a');
@@ -241,7 +251,7 @@
       if (s.i < 3) s.btn.forEach((k, n) => { const bx = 10 + n * 56; g.box(bx, 244, 48, 44, s.fly.some(f => f.k === k) ? '#8a7a9a' : '#fff1dc'); if (!s.fly.some(f => f.k === k)) g.img(ing(g, k), bx + 14, 248); });
       else {
         g.P(15, 242, 150, 16, '#140c1e'); const z = (a, b, c) => g.P(18 + a / 4.5 * 144, 245, (b - a) / 4.5 * 144, 10, c);
-        z(0, s.zl, '#4a3d5e'); z(s.zl, s.zh, '#ffe36b'); z(s.zh, 3.2, '#c98a2e'); z(3.2, 4.5, '#b8342a');
+        z(0, s.zl, '#4a3d5e'); z(s.zl, s.zh, '#ffe36b'); z(s.zh, 3.8, '#c98a2e'); z(3.8, 4.5, '#b8342a');
         g.P(17 + Math.min(4.45, s.spd) / 4.5 * 144, 239, 3, 22, '#ffffff');
         g.P(15, 270, 150, 12, '#140c1e'); g.P(18, 273, 144 * s.prog, 6, '#7ed36b');
       }
