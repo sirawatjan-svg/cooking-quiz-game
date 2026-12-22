@@ -39,3 +39,18 @@ body.hostbg #create{font-size:22px;padding:12px 34px}
 @media (prefers-reduced-motion:reduce){.lb-hint.empty{animation:none}}
 body.hostbg #vSetup>.row{justify-content:center;margin-top:16px!important}
 body.hostbg #vSetup #err{position:absolute;margin-top:64px}
+
+/* จอแข่ง/ประกาศผล: เต็มหน้าต่าง (16:9 ใหญ่สุดที่พอดีจอ) ปุ่มควบคุมลอยด้านล่าง ซ่อนเองเมื่อไม่ขยับเมาส์ */
+body.hostbg.ingame{overflow:hidden;background:#05030c}
+body.ingame .shell{padding:0;max-width:none}
+body.ingame .shell>h1,body.ingame .lede{display:none}
+body.ingame .proj{position:fixed;inset:0;z-index:3;border:0;box-shadow:none;background:#05030c;display:grid;place-items:center}
+body.ingame .bdwrap{width:min(100vw,calc(100vh * 16 / 9))}
+body.ingame .ctl{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:96vw;transition:opacity .45s,transform .45s}
+body.ingame .ctl .bar2{margin:0;justify-content:center;padding:8px 10px;background:rgba(13,10,26,.92);border:3px solid #0d0a1a;box-shadow:0 0 0 2px #7a5a3a}
+body.ingame .ctl #status{margin:0;padding:2px 14px;background:rgba(13,10,26,.92);border:2px solid #0d0a1a;color:var(--cream)}
+body.ingame .ctl #status:empty{display:none}
+body.ingame.idle .ctl{opacity:0;pointer-events:none;transform:translate(-50%,16px)}
+.ctlwake{display:none;position:fixed;left:12px;bottom:12px;z-index:9;font-size:14px;padding:4px 10px;min-height:34px;opacity:.4}
+body.ingame.idle .ctlwake{display:block}
+.ctlwake:hover{opacity:1}
