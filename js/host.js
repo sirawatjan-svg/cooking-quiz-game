@@ -4,12 +4,20 @@
   const { chefFrames } = PX;
   const LOCAL = Net.isLocal, SAVE = 'ck-host';
   let code = '', key = '', meta = null, players = {}, qs = [], board = null, unsubs = [], tick = 0;
-  let bgTick = 0, musicOn = true, endTimer = 0, ended = false, lastMode = '', lastRush = false, done = {};
+  let bgTick = 0, musicOn = (() => { try { return localStorage.getItem('ck_music_off') !== '1'; } catch (e) { return true; } })(), endTimer = 0, ended = false, lastMode = '', lastRush = false, done = {};
   const R = () => 'ck/' + code;
   const base = () => location.origin + location.pathname.replace(/host\.html$/, '');
   const joinUrl = () => base() + 'play.html?room=' + code + (LOCAL ? '&local=1' : '');
   const remoteUrl = () => base() + 'remote.html?room=' + code + '&k=' + key + (LOCAL ? '&local=1' : '');
-  const show = id => ['vSetup', 'vLobby', 'vGame'].forEach(v => $(v).hidden = v !== id);
+  const show = id => { ['vSetup', 'vLobby', 'vGame'].forEach(v => $(v).hidden = v !== id); document.body.classList.toggle('ingame', id === 'vGame'); sceneSet(id !== 'vGame'); };
+
+  /* ฉากตลาดนัดเต็มจอ (หน้าตั้งค่า + ห้องรอ): เชฟที่เข้าห้องจะโผล่มาเดินในตลาด */
+  const scene = PX.market($('bgScene'), { ext: 10, noSign: true, ambient: false });
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let sceneRun = false, sceneLast = 0, lastCnt = 0;
+  function sceneFrame(now) { if (!sceneRun) return; const dt = Math.min(.05, Math.max(0, (now - sceneLast) / 1000)); sceneLast = now; scene.draw(calm ? 0 : now / 1000, dt); requestAnimationFrame(sceneFrame); }
+  function sceneSet(on) { if (on && !sceneRun) { sceneRun = true; sceneLast = performance.now(); requestAnimationFrame(sceneFrame); } else if (!on) sceneRun = false; }
+  sceneSet(true);
 
   $('mode').textContent = LOCAL ? 'โหมดทดลองในเครื่อง: เปิดหน้านักเรียนในแท็บอื่นของเครื่องนี้เท่านั้น' : 'ห้องออนไลน์: นักเรียนสแกน QR ด้วยมือถือของตัวเอง';
 
@@ -49,7 +57,7 @@
   /* ---------- ล็อบบี้ ---------- */
   function qr(el, text) { el.innerHTML = ''; try { new QRCode(el, { text, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M }); } catch (e) { el.textContent = text; } }
   function enterLobby() {
-    show('vLobby'); $('code').textContent = code; $('joinUrl').textContent = joinUrl(); $('remoteUrl').textContent = remoteUrl();
+    show('vLobby'); if (window.HM) HM.hide(); $('code').textContent = code; $('joinUrl').textContent = joinUrl(); $('remoteUrl').textContent = remoteUrl();
     qr($('qr'), joinUrl()); qr($('qr2'), remoteUrl());
     if (musicOn) SFX.music.start('lobby', { restart: true });
     listen();
@@ -62,7 +70,10 @@
   }
   function drawCrew() {
     const ids = Object.keys(players).filter(i => players[i] && players[i].n);
-    $('cnt').textContent = ids.length; $('start').disabled = !ids.length || (meta && meta.state !== 'lobby');
+    $('cnt').textContent = ids.length; scene.setCrew(ids.map(id => ({ id, n: players[id].n, chef: players[id].chef || {} })));
+    $('lbHint').classList.toggle('empty', !ids.length); $('lbHint').textContent = ids.length ? 'พร้อมเมื่อไหร่ กดเริ่มแข่งได้เลย' : 'สแกน QR ด้วยมือถือ แล้วตั้งชื่อกับแต่งเชฟของตัวเอง';
+    if (ids.length > lastCnt && window.SFX && !SFX.muted && musicOn) { try { SFX.pop(); } catch (e) { } } lastCnt = ids.length;
+    $('start').disabled = !ids.length || (meta && meta.state !== 'lobby');
     if (meta && meta.state !== 'lobby') return;
     $('crew').textContent = '';
     ids.forEach(id => {
@@ -130,8 +141,13 @@
   $('pause').addEventListener('click', () => command(meta && meta.pausedAt ? 'resume' : 'pause'));
   $('rush').addEventListener('click', () => command(meta && meta.rushUntil > effNow() ? 'rushoff' : 'rush'));
   $('endNow').addEventListener('click', () => { if (confirm('จบเกมตอนนี้เลยหรือไม่')) command('end'); });
+  let rpT = 0; const rp = $('remotePop');
+  $('remoteBtn').addEventListener('click', () => { rp.hidden = false; clearTimeout(rpT); rpT = setTimeout(() => rp.hidden = true, 45000); });
+  $('remoteClose').addEventListener('click', () => { rp.hidden = true; clearTimeout(rpT); });
+  rp.addEventListener('click', e => { if (e.target === rp) { rp.hidden = true; clearTimeout(rpT); } });
   $('mus').addEventListener('click', toggleMusic); $('music').addEventListener('click', toggleMusic);
-  function toggleMusic() { musicOn = !musicOn; $('mus').textContent = $('music').textContent = 'เพลง: ' + (musicOn ? 'เปิด' : 'ปิด'); if (!musicOn) SFX.music.stop(); else music(meta && meta.state === 'play' ? (board && board.mode === 'last' ? 'last' : 'play') : 'lobby'); }
+  function toggleMusic() { musicOn = !musicOn; try { localStorage.setItem('ck_music_off', musicOn ? '0' : '1'); } catch (e) { } $('mus').textContent = $('music').textContent = 'เพลง: ' + (musicOn ? 'เปิด' : 'ปิด'); if (!musicOn) SFX.music.stop(); else music(meta && meta.state === 'play' ? (board && board.mode === 'last' ? 'last' : 'play') : 'lobby'); }
+  $('mus').textContent = $('music').textContent = 'เพลง: ' + (musicOn ? 'เปิด' : 'ปิด');
   $('snd').addEventListener('click', e => { const on = board.toggleSound(); e.currentTarget.textContent = 'เสียงจอครู: ' + (on ? 'เปิด' : 'ปิด'); });
   if (!document.fullscreenEnabled) $('full').hidden = true;
   $('full').addEventListener('click', () => $('proj').requestFullscreen().catch(() => { $('full').hidden = true; }));
