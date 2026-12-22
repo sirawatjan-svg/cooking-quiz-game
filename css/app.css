@@ -105,3 +105,7 @@ label{display:block;font:500 15px Mitr,sans-serif;color:var(--gold);margin-botto
 #vJoin{overflow-y:auto}
 #vJoin .form{margin-top:0}
 #vJoin .mirror canvas{width:17cqw;height:22cqw}
+
+/* ปุ่มเพลงลอย (หน้าแรก/หน้าตั้งค่าครู) */
+.hm-btn{position:fixed;top:max(10px,env(safe-area-inset-top));right:10px;z-index:30;font-size:15px;padding:6px 12px;min-height:40px}
+.hm-btn.wait{animation:pulse .9s steps(2) infinite}
