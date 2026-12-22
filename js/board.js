@@ -106,10 +106,10 @@ window.Board = {
     function firework(x, y) { const c = [['#ffe36b', '#ffffff'], ['#ff7a59', '#ffc857'], ['#f27ba6', '#ffffff'], ['#6ab7ff', '#ffffff']][(Math.random() * 4) | 0]; burst(x, y, c, 46, .42, .35, .006, 1.3); snd('pop'); }
 
     /* ---------- DOM ---------- */
-    let codeEl, crewEl, pauseEl, bg, fx, head, stage, crowd, awards, all, toastBox, fl, curtain, podium, tm, rushPill, rt, totalEl;
+    let mkc, mkt = null, codeEl, crewEl, pauseEl, bg, fx, head, stage, crowd, awards, all, toastBox, fl, curtain, podium, tm, rushPill, rt, totalEl;
     function build() {
       root.textContent = ''; root.dataset.mode = mode;
-      bg = el('canvas', 'bd-bg'); fx = el('canvas', 'bd-fx');
+      bg = el('canvas', 'bd-bg'); mkc = el('canvas', 'bd-mk'); fx = el('canvas', 'bd-fx');
       head = el('div', 'bd-head');
       head.innerHTML = '<div class="logo">ตลาดนัดนักปราชญ์</div><div class="pill rushpill">เร่งด่วน +' + RUSH_BONUS + ' · <em class="rt">0:00</em></div><div class="pill">แต้มรวม <em class="tot">0</em></div><div class="pill">ห้อง <em class="rc">4827</em></div><div class="pill">เชฟ <em class="cc">36</em></div><div class="tm"></div>';
       tm = head.querySelector('.tm'); rushPill = head.querySelector('.rushpill'); rt = head.querySelector('.rt'); totalEl = head.querySelector('.tot'); codeEl = head.querySelector('.rc'); crewEl = head.querySelector('.cc');
@@ -119,7 +119,7 @@ window.Board = {
       podium = el('div', 'bd-podium');
       ann = el('div', 'bd-ann'); ann.innerHTML = '<div class="cap"></div><canvas class="hero" width="26" height="34"></canvas><div class="nm"></div><div class="sb"></div><small>แตะเพื่อข้าม</small>';
       pauseEl = el('div', 'bd-pause', 'ครูหยุดเกมชั่วคราว');
-      root.append(bg, head, stage, crowd, awards, all, ann, toastBox, fl, fx, pauseEl);
+      root.append(bg, mkc, head, stage, crowd, awards, all, ann, toastBox, fl, fx, pauseEl);
       root.addEventListener('click', () => { if (mode === 'end' && root.classList.contains('anning')) { if (ephase === 'roll') reveal(); else nextStep(); } });
       stage.append(podium, curtain);
     }
@@ -310,7 +310,8 @@ window.Board = {
       }
       if (cur) { cur.left -= dt; if (cur.left <= 0) { cur = null; toastBox.textContent = ''; } }
       if (!cur && toastQ.length) toastShow(toastQ.shift());
-      drawBg(); drawFx(dt);
+      if ((mode === 'end' || mode === 'all') && mkt) mkt.draw(T, dt); else drawBg();
+      drawFx(dt);
     }
 
     /* ---------- สั่งงานจากปุ่มในหน้า ---------- */
@@ -321,7 +322,13 @@ window.Board = {
       root.classList.remove('anning'); ann.className = 'bd-ann';
       if (m === 'end') { buildPodium(); root.querySelectorAll('.show').forEach(e => e.classList.remove('show')); startEnd(); }
       if (m === 'all') fillAll();
-      if (m === 'end' || m === 'all') { left = 0; rush = 0; parts.length = 0; }
+      if (m === 'end' || m === 'all') { left = 0; rush = 0; parts.length = 0; endScene(); }
+    }
+    /* ประกาศผล/คะแนนทุกคน: ฉากตลาดนัดเต็มจอ เชฟทุกคนมาเดินฉลองในตลาด */
+    function endScene() {
+      if (!window.PX || !PX.market) return;
+      if (!mkt || mkt._cv !== mkc) { mkt = PX.market(mkc, { ext: 0, noSign: true, ambient: false }); mkt._cv = mkc; }
+      mkt.setCrew(list.map((s, i) => ({ id: 's' + i, n: s.n, chef: s.chef || {} })));
     }
     function menuIdx(k) { const i = MENUS.findIndex(m => m.key === k); return i < 0 ? 0 : i; }
     /* โหมดข้อมูลจริง: รับรายชื่อผู้เล่นจากห้อง แล้วแปลงเป็นเหตุการณ์บนจอ */
