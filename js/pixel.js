@@ -538,7 +538,6 @@
       { const x = S[2].x;
         for (let k = 0; k < 10; k++) { const h = 1 + (Math.sin(t * 14 + k * 2) > 0 ? 1 : 0); P(L, x + 21 + k * 2, 193 - h, 2, h, k % 3 ? '#ff9a2a' : '#ffd25a'); }
         for (let k = 0; k < 14; k++) { const h = Math.round(burst * (5 + 3 * Math.sin(t * 20 + k))); if (h > 0) P(L, x + 18 + k * 2, 185 - h, 2, h, k % 2 ? '#ffb02a' : '#ff6a1f'); } }
-      { const x = S[3].x, py = 184 + Math.round(Math.abs(Math.sin(t * 5)) * 4); P(L, x + 30, py, 2, 8, '#dcb56a'); P(L, x + 29, py, 4, 2, '#c89a50'); }
       { const x = S[5].x; for (let k = 0; k < 8; k++) P(L, x + 22 + k * 3, 194, 2, 1, Math.sin(t * 11 + k) > 0 ? '#5aa0ff' : '#ff8a2a'); }
 
       // แมว + หาง
