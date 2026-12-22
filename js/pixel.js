@@ -433,13 +433,42 @@
       [[0, 224, 4], [4, 219, 4], [7, 225, 4], [3, 227, 5]].forEach(([dx, y, w], k) => { P(F, px + dx - 1, y, w, 5, k % 2 ? '#3f8f46' : '#2f7a42'); P(F, px + dx, y, 2, 1, '#8ad06a'); });
       if (i % 2) { P(F, px + 2, 221, 2, 2, '#ff8fb0'); P(F, px + 7, 227, 2, 2, '#ffd23a'); }
     }
-    const walkers = [
-      { p: { skin: 1, hair: 1, hairCol: 0, hat: 3, apron: 4, plain: 1 }, x: 40, v: 11 },
-      { p: { skin: 0, hair: 4, hairCol: 1, hat: 2, apron: 0, plain: 1 }, x: 150, v: -9 },
-      { p: { skin: 2, hair: 2, hairCol: 0, hat: 3, apron: 1, plain: 1 }, x: 250, v: 8 },
-      { p: { skin: 3, hair: 0, hairCol: 0, hat: 3, apron: 2, plain: 1 }, x: 372, v: -12 },
-      { p: { skin: 1, hair: 5, hairCol: 2, hat: 3, apron: 3, plain: 1 }, x: 452, v: 7 }
-    ].map((w, i) => Object.assign(w, { f: chefFrames(w.p), i }));
+    // ผู้คนในตลาด: เดินไปมา แวะซื้อของหน้าร้าน (หยุด มีลูกโป่งเมนู จานลอยจากร้านมาส่ง เหรียญเด้ง) แล้วเดินต่อ
+    const PEOPLE = [
+      { skin: 1, hair: 1, hairCol: 0, hat: 3, apron: 4 }, { skin: 0, hair: 4, hairCol: 1, hat: 2, apron: 0 }, { skin: 2, hair: 2, hairCol: 0, hat: 3, apron: 1 },
+      { skin: 3, hair: 0, hairCol: 0, hat: 3, apron: 2 }, { skin: 1, hair: 5, hairCol: 2, hat: 3, apron: 3 }, { skin: 0, hair: 3, hairCol: 1, hat: 3, apron: 4 },
+      { skin: 2, hair: 1, hairCol: 2, hat: 2, apron: 2 }, { skin: 3, hair: 4, hairCol: 0, hat: 3, apron: 0 }, { skin: 1, hair: 2, hairCol: 1, hat: 3, apron: 1 },
+      { skin: 0, hair: 5, hairCol: 0, hat: 3, apron: 3 }, { skin: 2, hair: 0, hairCol: 2, hat: 3, apron: 4 }
+    ];
+    const walkers = PEOPLE.map((p, i) => ({ p: Object.assign({ plain: 1 }, p), f: chefFrames(Object.assign({ plain: 1 }, p)), i, x: (i * 47 + 13) % (W + 40) - 20, v: (i % 2 ? -1 : 1) * (7 + (i * 5) % 7), st: 'walk', want: i % 3 === 2 ? -1 : (i * 3) % 7, bt: 0, dur: 2.6, bag: i % 3 }));
+    const serve = new Array(7).fill(null), coins = [];
+    const BAGS = ['#fff1dc', '#ffd23a', '#9be07f', '#ff9ec4'];
+    function lifeStep(dt) {
+      for (let i = 0; i < 7; i++) if (serve[i]) { serve[i].t += dt; if (serve[i].t > 1.3) serve[i] = null; }
+      walkers.forEach(w => {
+        if (w.st === 'walk') {
+          w.x += w.v * dt;
+          if (w.x > W + 16 || w.x < -34) { w.x = w.v > 0 ? -30 : W + 14; w.want = Math.random() < .3 ? -1 : Math.floor(Math.random() * 7); }
+          if (w.want >= 0 && Math.abs(w.x - (stalls[w.want].x + 17)) < 2 && !serve[w.want]) { w.st = 'buy'; w.bt = 0; w.dur = 2.4 + Math.random() * 1.4; serve[w.want] = { t: 0 }; w.x = stalls[w.want].x + 17; }
+        } else {
+          w.bt += dt;
+          if (w.bt > w.dur) { w.st = 'walk'; w.bag = (w.bag + 1) % 4; coins.push({ x: w.x + 12, y: 226, l: 0 }); w.want = Math.random() < .55 ? Math.min(6, Math.max(0, w.want + (w.v > 0 ? 1 + Math.floor(Math.random() * 2) : -1 - Math.floor(Math.random() * 2)))) : -1; if (w.want === 6 && w.v > 0 && false) w.want = -1; }
+        }
+      });
+      for (let i = coins.length - 1; i >= 0; i--) { coins[i].l += dt; if (coins[i].l > 1) coins.splice(i, 1); }
+    }
+    // ฟ้ากลางคืน: ค้างคาว ไฟว่าว โคมลอย พลุ เมฆลอย
+    const bats = [0, 1, 2, 3].map(i => ({ x: i * 130, y: 18 + i * 9, v: 16 + i * 4, ph: i * 1.7 }));
+    const clouds = [{ x: 30, y: 22, w: 54, v: 2.5 }, { x: 250, y: 34, w: 70, v: 1.8 }, { x: 410, y: 16, w: 46, v: 3.2 }];
+    const klantern = [{ x: 60, o: 0, v: 5, ph: 0 }, { x: 250, o: 70, v: 4, ph: 2 }, { x: 410, o: 130, v: 6, ph: 4 }];
+    const fire = []; let fireT = 1.2;
+    const FC = [['#ff5a4a', '#ffd25a'], ['#4fd0ff', '#ffffff'], ['#a0ff7a', '#fff1a0'], ['#ff7ac8', '#ffe0f0'], ['#ffb02a', '#ff5a1f']];
+    function skyStep(dt) {
+      fireT -= dt; if (fireT <= 0) { fireT = 3.8 + Math.random() * 3.4; const c = FC[Math.floor(Math.random() * FC.length)], cx = Math.random() < .5 ? 16 + Math.random() * 120 : 344 + Math.random() * 120, cy = 14 + Math.random() * 38, ps = [];
+        for (let k = 0; k < 30; k++) { const a = k / 30 * 6.2832 + Math.random() * .2, sp = 14 + Math.random() * 20; ps.push({ vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: c[k % 2] }); }
+        fire.push({ x: cx, y: cy, t: 0, ps }); }
+      for (let i = fire.length - 1; i >= 0; i--) { fire[i].t += dt; if (fire[i].t > 1.9) fire.splice(i, 1); }
+    }
 
     const cat = catSprite();
 
@@ -453,8 +482,21 @@
 
     function draw(t, dt) {
       const s = fit(cv, W);
+      if (dt > 0) { lifeStep(dt); skyStep(dt); }
       L.drawImage(back, 0, 0);
       stars.forEach(([sx, sy, ph]) => { const b = .5 + .5 * Math.sin(t * 2 + ph); if (b > .3) P(L, sx, sy, 1, 1, b > .85 ? '#fff6d8' : '#b9a8e0'); });
+      // เมฆลอยช้า ๆ
+      clouds.forEach(c => { c.x += c.v * (dt || 0); if (c.x > W + 10) c.x = -c.w - 10; L.globalAlpha = .26; P(L, c.x + 6, c.y + 4, c.w - 12, 3, '#e58ab0'); P(L, c.x, c.y + 7, c.w, 3, '#d97aa8'); P(L, c.x + 12, c.y + 1, c.w * .45, 3, '#f0a0c0'); L.globalAlpha = 1; });
+      // พลุ
+      fire.forEach(f => { const k = f.t / 1.9; if (f.t < .12) { L.globalAlpha = 1 - f.t / .12; P(L, f.x - 3, f.y - 3, 6, 6, '#ffffff'); }
+        f.ps.forEach(p => { const x = f.x + p.vx * f.t, y = f.y + p.vy * f.t + 9 * f.t * f.t; L.globalAlpha = Math.max(0, 1 - k * k); P(L, x, y, k < .6 ? 2 : 1, k < .6 ? 2 : 1, p.c); if (k < .5) { L.globalAlpha *= .4; P(L, x - p.vx * .04, y - p.vy * .04, 1, 1, p.c); } }); L.globalAlpha = 1; });
+      // ค้างคาวบินผ่าน
+      bats.forEach(b => { b.x += b.v * (dt || 0); if (b.x > W + 12) { b.x = -14; b.y = 14 + Math.random() * 40; } const yy = Math.round(b.y + Math.sin(t * 1.3 + b.ph) * 5), up = Math.sin(t * 14 + b.ph) > 0, xx = Math.round(b.x);
+        P(L, xx + 3, yy + 1, 3, 2, '#0f0a22');
+        if (up) { P(L, xx, yy, 3, 1, '#0f0a22'); P(L, xx + 6, yy, 3, 1, '#0f0a22'); P(L, xx + 2, yy + 1, 1, 1, '#0f0a22'); P(L, xx + 6, yy + 1, 1, 1, '#0f0a22'); }
+        else { P(L, xx, yy + 2, 3, 1, '#0f0a22'); P(L, xx + 6, yy + 2, 3, 1, '#0f0a22'); P(L, xx + 2, yy + 1, 1, 1, '#0f0a22'); P(L, xx + 6, yy + 1, 1, 1, '#0f0a22'); } });
+      // โคมลอย
+      klantern.forEach(k => { const yy = 150 - ((t * k.v + k.o) % 170), xx = Math.round(k.x + Math.sin(t * .7 + k.ph) * 8); k._x = xx; k._y = yy; P(L, xx - 2, yy, 5, 6, '#ff9a3a'); P(L, xx - 1, yy + 1, 3, 3, '#ffe08a'); P(L, xx - 2, yy + 6, 5, 1, '#8a3a1a'); });
       bulbs.forEach(b => { P(L, b.x, b.y, 2, 2, b.c); P(L, b.x, b.y, 1, 1, '#ffffff'); });
       // ธงราวสามเหลี่ยม
       for (let xx = 0; xx < W; xx++) { const t2 = (xx % 160) / 160, yy = 58 + 40 * t2 * (1 - t2); P(L, xx, yy, 1, 1, '#1a1230');
@@ -471,7 +513,9 @@
       P(L, 162, 52, 156, 24, '#3a1f2e'); P(L, 164, 54, 152, 20, '#b5413c'); P(L, 164, 54, 152, 2, '#e8b04a'); P(L, 164, 72, 152, 2, '#e8b04a');
       stalls.forEach((st, i) => {
         const bob = Math.sin(t * 2.4 + i * 1.3) > 0 ? 1 : 0, blink = ((t * .6 + i * .37) % 3.2) < .1;
-        L.drawImage(st.chef[blink ? 1 : 0], st.x + 18, 160 + bob);
+        const sv = serve[i], hop = sv && sv.t < .5 ? Math.round(Math.sin(sv.t / .5 * Math.PI) * 3) : 0;
+        L.drawImage(st.chef[blink || (sv && sv.t < 1) ? 1 : 0], st.x + 18, 160 + bob - hop);
+        if (sv && sv.t > .15 && sv.t < .95) { const wk = walkers.find(w => w.st === 'buy' && w.want === i); if (wk) { const k = (sv.t - .15) / .8; P(L, Math.round(st.x + 30 + (wk.x + 13 - st.x - 30) * k), Math.round(198 + 30 * k - Math.sin(k * Math.PI) * 10), 6, 2, '#fff1dc'); P(L, Math.round(st.x + 31 + (wk.x + 13 - st.x - 30) * k), Math.round(197 + 30 * k - Math.sin(k * Math.PI) * 10), 4, 1, '#ffd25a'); } }
         P(L, st.x + 8, 162, 3, 3, '#ffe9a8');
       });
       L.drawImage(front, 0, 0);
@@ -490,14 +534,16 @@
       L.drawImage(cat, 292, 226);
       { const w = Math.round(Math.sin(t * 2.2) * 2); P(L, 292, 233 + w, 2, 4, '#f2a33a'); P(L, 291, 233 + w, 1, 4, OUT); }
 
-      // ลูกค้าเดินผ่านหน้าร้าน ถือถุงอาหาร
+      // ผู้คนเดินและแวะซื้อของ
       walkers.forEach(w => {
-        w.x += w.v * dt; if (w.x > W + 16) w.x = -28; if (w.x < -28) w.x = W + 16;
-        const step = Math.floor(t * 5 + w.i) % 2, y = 232 - step, xx = Math.round(w.x);
+        const buying = w.st === 'buy', step = buying ? Math.floor(w.bt * 4) % 2 : Math.floor(t * 6 + w.i) % 2, y = 232 - step, xx = Math.round(w.x) + (!buying && step ? (w.v > 0 ? 1 : -1) : 0);
         L.globalAlpha = .4; P(L, xx + 5, 266, 16, 2, '#000000'); L.globalAlpha = 1;
-        L.save(); if (w.v < 0) { L.translate(xx + 26, y); L.scale(-1, 1); L.drawImage(w.f[0], 0, 0); } else L.drawImage(w.f[0], xx, y); L.restore();
-        const bx = w.v < 0 ? xx + 1 : xx + 19; P(L, bx + 1, y + 24, 1, 3, '#cfc6b8'); P(L, bx + 4, y + 24, 1, 3, '#cfc6b8'); P(L, bx, y + 26, 6, 7, ['#fff1dc', '#ffd23a', '#9be07f'][w.i % 3]);
+        L.save(); if (!buying && w.v < 0) { L.translate(xx + 26, y); L.scale(-1, 1); L.drawImage(w.f[0], 0, 0); } else L.drawImage(w.f[buying && w.bt % 1.7 > 1.55 ? 1 : 0], xx, y); L.restore();
+        const hold = !buying || w.bt > 1, bx = buying ? xx + 19 : (w.v < 0 ? xx + 1 : xx + 19);
+        if (hold) { P(L, bx + 1, y + 24, 1, 3, '#cfc6b8'); P(L, bx + 4, y + 24, 1, 3, '#cfc6b8'); P(L, bx, y + 26, 6, 7, BAGS[w.bag]); }
+        if (buying && w.bt > .15 && w.bt < Math.min(w.dur - .2, 1.6)) { const bxx = xx + 4, byy = y - 17; P(L, bxx - 1, byy - 1, 18, 17, OUT); P(L, bxx, byy, 16, 15, '#fff6e6'); P(L, bxx + 6, byy + 15, 4, 2, OUT); P(L, bxx + 7, byy + 14, 2, 2, '#fff6e6'); L.drawImage(icon(stalls[w.want].m.key), bxx + 1, byy + 1, 14, 14); }
       });
+      coins.forEach(c => { L.globalAlpha = Math.max(0, 1 - c.l); const cy = Math.round(c.y - c.l * 14); P(L, c.x - 2, cy, 5, 5, OUT); P(L, c.x - 1, cy + 1, 3, 3, '#ffd23a'); P(L, c.x - 1, cy + 1, 1, 1, '#fff6a8'); L.globalAlpha = 1; });
 
       // ควัน
       emit.forEach(e => { e.acc += dt * e.r; while (e.acc >= 1) { e.acc--; parts.push({ x: e.x + (Math.random() - .5) * 12, y: e.y, vx: (Math.random() - .5) * 4, vy: -9 - Math.random() * 8, l: 0, m: 1.6 + Math.random(), c: e.c }); } });
@@ -529,13 +575,15 @@
         if (k === 'cake') glow(X, s, x + 31, 190, 26, '#ffc0d8', .2);
       });
       [24, 76, 128, 352, 404, 456].forEach((lx, i) => glow(X, s, lx + Math.sin(t * 1.6 + i * 1.9) * 1.4, 84, 24, i % 2 ? '#ff9a3a' : '#ff5a4a', .42));
+      klantern.forEach(k => { if (k._y !== undefined) glow(X, s, k._x, k._y + 3, 14, '#ffae4a', .5); });
+      fire.forEach(f => { const k = f.t / 1.9; glow(X, s, f.x, f.y + 5 * k, 46 * (.4 + k), f.ps[0].c, Math.max(0, .5 * (1 - k))); });
       X.globalCompositeOperation = 'source-over';
       X.textAlign = 'center'; X.textBaseline = 'middle'; X.font = `600 ${13 * s}px Mitr, sans-serif`; X.fillStyle = '#2a1020'; X.fillText('ตลาดนัดนักปราชญ์', 240 * s, 65 * s); X.fillStyle = '#fff1dc'; X.fillText('ตลาดนัดนักปราชญ์', 240 * s, 64 * s);
       const v = X.createRadialGradient(cv.width / 2, cv.height * .45, cv.height * .35, cv.width / 2, cv.height * .45, cv.width * .62);
       v.addColorStop(0, 'rgba(8,5,20,0)'); v.addColorStop(1, 'rgba(8,5,20,.5)');
       X.fillStyle = v; X.fillRect(0, 0, cv.width, cv.height);
     }
-    return { draw };
+    return { draw, life: () => ({ buying: walkers.filter(w => w.st === 'buy').length, walking: walkers.filter(w => w.st === 'walk').length, fire: fire.length, serve: serve.filter(Boolean).length, fireAt: fire.map(f => [Math.round(f.x), Math.round(f.y), +f.t.toFixed(2)]) }) };
   }
 
   /* ---------- แถวเชฟ ---------- */
